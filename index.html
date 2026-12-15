@@ -60,7 +60,7 @@ function setFile(file){
 }
 $('chooseBtn').onclick=()=>$('videoInput').click();
 $('videoInput').addEventListener('change',e=>setFile(e.target.files[0]));
-$('removeFile').onclick=()=>{selectedFile=null;$('videoInput').value='';$('fileMeta').classList.remove('show');$('dropzone').style.minHeight='228px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 18 MB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button>';$('chooseBtn').onclick=()=>$('videoInput').click();clearStatus()};
+$('removeFile').onclick=()=>{selectedFile=null;$('videoInput').value='';$('fileMeta').classList.remove('show');$('dropzone').style.minHeight='228px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button>';$('chooseBtn').onclick=()=>$('videoInput').click();clearStatus()};
 const dz=$('dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
 function openSettings(){$('apiKeyInput').value=readKey();$('modalBackdrop').classList.add('show')}
 $('settingsBtn').onclick=openSettings;$('cancelSettings').onclick=()=>$('modalBackdrop').classList.remove('show');$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))$('modalBackdrop').classList.remove('show')});
