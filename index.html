@@ -53,6 +53,32 @@
 .subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word{font-size:.52em;font-weight:600;letter-spacing:.02em;color:#f1f1f1!important;text-shadow:0 2px 4px #000}
 .subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word:nth-of-type(3){font-size:1.65em;font-weight:1000;letter-spacing:-.055em;color:#fff!important;text-shadow:0 3px 8px #000}
 .subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word.active{color:#d5ff70!important}
+
+/* CapCut-inspired timeline editor */
+.timeline-editor{margin:18px 0 14px;background:#111318;border:1px solid #30343e;border-radius:14px;overflow:hidden}
+.timeline-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #292d36;background:#191c22}
+.timeline-heading{font:600 13px 'Space Grotesk';letter-spacing:-.2px}.timeline-subheading{font-size:10px;color:#858c99;margin-top:3px}
+.timeline-tools{display:flex;align-items:center;gap:8px}.timeline-tools button,.timeline-transport button{background:#292e37;border:1px solid #3b414d;color:#e9ebef;border-radius:7px;padding:6px 9px;font-size:11px}
+.timeline-tools button:hover,.timeline-transport button:hover{border-color:var(--lime);color:var(--lime)}
+.timeline-zoom{width:88px;accent-color:var(--lime)}
+.timeline-transport{display:flex;align-items:center;gap:7px;padding:9px 13px;border-bottom:1px solid #292d36}
+.timeline-timecode{font:11px ui-monospace,monospace;color:var(--lime);min-width:98px;font-variant-numeric:tabular-nums}
+.timeline-hint{font-size:10px;color:#858c99;margin-left:auto}
+.timeline-scroll{overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-color:#454b57 #171a20;scrollbar-width:thin}
+.timeline-canvas{position:relative;min-height:124px;padding-bottom:12px;user-select:none}
+.timeline-ruler{height:28px;position:relative;border-bottom:1px solid #30343e;background:repeating-linear-gradient(90deg,transparent 0,transparent 47px,#292e37 48px)}
+.timeline-tick{position:absolute;top:0;height:100%;border-left:1px solid #555c68;padding:4px 0 0 5px;color:#8e95a2;font:9px ui-monospace,monospace;white-space:nowrap}
+.timeline-track-label{position:absolute;left:0;top:36px;width:76px;height:52px;display:flex;align-items:center;padding-left:10px;color:#aab0bb;font-size:10px;background:#1a1d24;border-right:1px solid #343944;z-index:2}
+.timeline-track{position:relative;height:64px;margin:8px 0 0 76px;background:#1b2028;border:1px solid #343b47;border-radius:7px;overflow:visible}
+.timeline-clip{position:absolute;top:5px;height:52px;min-width:12px;border:1px solid #718b3e;border-radius:6px;background:linear-gradient(135deg,#465b2b,#2c3b20);color:#f4f7ed;display:flex;align-items:center;justify-content:center;padding:0 10px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab;box-shadow:inset 0 1px #ffffff18}
+.timeline-clip.selected{border:2px solid #d8ff83;background:linear-gradient(135deg,#637e39,#354a26);box-shadow:0 0 0 2px #c9f36a22}
+.timeline-clip .trim-handle{position:absolute;top:0;bottom:0;width:8px;background:#d5f78c55;cursor:ew-resize;z-index:2}
+.timeline-clip .trim-handle.left{left:0;border-radius:5px 0 0 5px}.timeline-clip .trim-handle.right{right:0;border-radius:0 5px 5px 0}
+.timeline-playhead{position:absolute;top:0;bottom:0;width:2px;background:#ff5c72;z-index:5;pointer-events:none;transform:translateX(-1px)}
+.timeline-playhead:before{content:'';position:absolute;top:0;left:-5px;width:12px;height:12px;background:#ff5c72;clip-path:polygon(0 0,100% 0,50% 100%)}
+.timeline-empty{padding:14px;color:#9299a6;font-size:11px}
+@media(max-width:600px){.timeline-topbar{align-items:flex-start;flex-direction:column}.timeline-tools{width:100%;justify-content:flex-end}.timeline-hint{display:none}}
+
 </style>
 </head>
 <body>
@@ -101,7 +127,12 @@
 <section class="panel output-panel">
 <div class="panel-head"><div class="panel-title">Your subtitled video</div><div class="step">02 / RESULTS</div></div>
 <div class="empty-state" id="emptyState"><div><div class="empty-illustration">✎</div><h3>Your subtitles will appear here.</h3><p>ClipMuse will transcribe the speech, time each line, and export a video with subtitles burned in.</p></div></div>
-<div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="two-col">
+<div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="timeline-editor" id="timelineEditor">
+ <div class="timeline-topbar"><div><div class="timeline-heading">Timeline</div><div class="timeline-subheading">Edit subtitle timing like a video editor</div></div><div class="timeline-tools"><button type="button" id="timelineZoomOut" aria-label="Zoom out">−</button><input class="timeline-zoom" id="timelineZoom" type="range" min="24" max="120" value="54" step="6" aria-label="Timeline zoom"><button type="button" id="timelineZoomIn" aria-label="Zoom in">+</button></div></div>
+ <div class="timeline-transport"><button type="button" id="timelinePlay">▶ Play</button><button type="button" id="timelinePause">Ⅱ Pause</button><span class="timeline-timecode" id="timelineTimecode">00:00.0 / 00:00.0</span><span class="timeline-hint">Drag clips to move · drag edges to trim · click ruler to seek</span></div>
+ <div class="timeline-scroll" id="timelineScroll"><div class="timeline-canvas" id="timelineCanvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="timeline-track-label">SUBTITLES</div><div class="timeline-track" id="timelineTrack"></div><div class="timeline-playhead" id="timelinePlayhead"></div></div></div>
+</div>
+<div class="two-col">
 <div class="field"><div class="field-label">Subtitle position · drag text on video</div><div class="position-hint">Grab the subtitles in the preview and move them anywhere.</div><button type="button" class="btn btn-secondary" id="resetSubtitlePosition" style="width:100%">↺ Reset position</button></div>
 </div><div class="result-actions"><button class="btn btn-secondary" id="regenerateBtn">↻ Transcribe again</button><button class="btn btn-primary" id="renderBtn">↓ Export subtitled video</button></div><button class="btn btn-secondary" id="downloadSrtBtn" style="width:100%;margin-top:9px">Download .SRT subtitles</button><div id="subtitleList" class="subtitle-list"></div></div>
 </section>
@@ -194,6 +225,56 @@ function updateSubtitleOverlay(){
  }
  const spans=o.querySelectorAll('.subtitle-word');spans.forEach((span,i)=>{span.classList.toggle('active',highlight!=='none'&&i===active)});
 }
+
+
+/* Timeline interaction: move/trim subtitle clips and scrub the preview */
+let timelineZoom=54,selectedTimelineIndex=0,timelineDrag=null,timelineBuiltDuration=0;
+const timelineScroll=$('timelineScroll'),timelineCanvas=$('timelineCanvas'),timelineTrack=$('timelineTrack'),timelineRuler=$('timelineRuler');
+const fmtTimeline=t=>{t=Math.max(0,Number(t)||0);return String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0')};
+function videoDuration(){return $('previewVideo').duration||Math.max(10,...subtitleSegments.map(x=>x.end))}
+function timelineWidth(){return Math.max(timelineScroll.clientWidth,videoDuration()*timelineZoom+90)}
+function buildTimeline(){
+ if(!timelineCanvas||!subtitleSegments.length)return;
+ const duration=videoDuration(),width=timelineWidth();timelineBuiltDuration=duration;
+ timelineCanvas.style.width=width+'px';timelineRuler.innerHTML='';timelineTrack.innerHTML='';
+ const ticks=Math.ceil(duration/5);
+ for(let n=0;n<=ticks;n++){const sec=n*5;if(sec>duration)continue;const tick=document.createElement('div');tick.className='timeline-tick';tick.style.left=(sec*timelineZoom)+'px';tick.textContent=fmtTimeline(sec);timelineRuler.append(tick)}
+ timelineTrack.style.width=(width-88)+'px';
+ subtitleSegments.forEach((seg,i)=>{const clip=document.createElement('div');clip.className='timeline-clip'+(i===selectedTimelineIndex?' selected':'');clip.dataset.index=i;clip.style.left=(seg.start*timelineZoom)+'px';clip.style.width=Math.max(12,(seg.end-seg.start)*timelineZoom)+'px';clip.title=fmtTimeline(seg.start)+' – '+fmtTimeline(seg.end)+' · '+seg.text;clip.textContent=seg.text;
+  const left=document.createElement('span');left.className='trim-handle left';const right=document.createElement('span');right.className='trim-handle right';clip.prepend(left);clip.append(right);timelineTrack.append(clip);
+ });
+ timelinePlayhead.style.left=(76+($('previewVideo').currentTime||0)*timelineZoom)+'px';updateTimelineReadout();
+}
+function updateTimelineReadout(){const v=$('previewVideo');$('timelineTimecode').textContent=fmtTimeline(v.currentTime)+' / '+fmtTimeline(videoDuration());}
+function updateTimelinePlayhead(){if(!subtitleSegments.length)return;const v=$('previewVideo');timelinePlayhead.style.left=(76+v.currentTime*timelineZoom)+'px';updateTimelineReadout();const x=v.currentTime*timelineZoom;if(x<timelineScroll.scrollLeft||x>timelineScroll.scrollLeft+timelineScroll.clientWidth-30)timelineScroll.scrollLeft=Math.max(0,x-80)}
+function selectTimelineClip(i){selectedTimelineIndex=i;timelineTrack.querySelectorAll('.timeline-clip').forEach((el,n)=>el.classList.toggle('selected',n===i))}
+function seekTimeline(e){const rect=timelineCanvas.getBoundingClientRect(),x=e.clientX-rect.left-76,t=Math.max(0,Math.min(videoDuration(),x/timelineZoom));$('previewVideo').currentTime=t;updateSubtitleOverlay();updateTimelinePlayhead()}
+timelineRuler.addEventListener('pointerdown',e=>{seekTimeline(e);timelineRuler.setPointerCapture(e.pointerId);timelineRuler.onpointermove=ev=>seekTimeline(ev);timelineRuler.onpointerup=()=>{timelineRuler.onpointermove=null;timelineRuler.onpointerup=null}});
+timelineTrack.addEventListener('pointerdown',e=>{
+ const clip=e.target.closest('.timeline-clip');if(!clip){seekTimeline(e);return}
+ e.preventDefault();const i=Number(clip.dataset.index),seg=subtitleSegments[i],mode=e.target.classList.contains('left')?'left':e.target.classList.contains('right')?'right':'move';
+ selectTimelineClip(i);$('previewVideo').currentTime=seg.start;updateSubtitleOverlay();
+ timelineDrag={pointerId:e.pointerId,index:i,mode,startX:e.clientX,originalStart:seg.start,originalEnd:seg.end};
+ clip.setPointerCapture(e.pointerId);
+});
+timelineTrack.addEventListener('pointermove',e=>{
+ if(!timelineDrag||timelineDrag.pointerId!==e.pointerId)return;
+ const d=timelineDrag,seg=subtitleSegments[d.index],delta=(e.clientX-d.startX)/timelineZoom,minDuration=.12;
+ if(d.mode==='move'){const len=d.originalEnd-d.originalStart;seg.start=Math.max(0,d.originalStart+delta);seg.end=seg.start+len}
+ if(d.mode==='left'){seg.start=Math.max(0,Math.min(d.originalEnd-minDuration,d.originalStart+delta))}
+ if(d.mode==='right'){seg.end=Math.max(d.originalStart+minDuration,d.originalEnd+delta)}
+ const clip=timelineTrack.querySelector('[data-index="'+d.index+'"]');clip.style.left=(seg.start*timelineZoom)+'px';clip.style.width=Math.max(12,(seg.end-seg.start)*timelineZoom)+'px';clip.title=fmtTimeline(seg.start)+' – '+fmtTimeline(seg.end)+' · '+seg.text;
+ $('previewVideo').currentTime=Math.max(0,Math.min(videoDuration(),seg.start+.01));updateSubtitleOverlay();updateTimelinePlayhead();
+});
+const endTimelineDrag=()=>{if(!timelineDrag)return;timelineDrag=null;renderSubtitles()};
+timelineTrack.addEventListener('pointerup',endTimelineDrag);timelineTrack.addEventListener('pointercancel',endTimelineDrag);
+$('timelineZoom').addEventListener('input',e=>{timelineZoom=Number(e.target.value);buildTimeline()});
+$('timelineZoomIn').onclick=()=>{$('timelineZoom').value=Math.min(120,Number($('timelineZoom').value)+12);timelineZoom=Number($('timelineZoom').value);buildTimeline()};
+$('timelineZoomOut').onclick=()=>{$('timelineZoom').value=Math.max(24,Number($('timelineZoom').value)-12);timelineZoom=Number($('timelineZoom').value);buildTimeline()};
+$('timelinePlay').onclick=()=>$('previewVideo').play();$('timelinePause').onclick=()=>$('previewVideo').pause();
+$('previewVideo').addEventListener('timeupdate',updateTimelinePlayhead);
+$('previewVideo').addEventListener('loadedmetadata',()=>{if(subtitleSegments.length)buildTimeline()});
+window.addEventListener('resize',()=>{if(subtitleSegments.length)buildTimeline()});
 
 const styleSelect=$('style');
 document.querySelectorAll('.style-swatch').forEach(btn=>{btn.addEventListener('click',()=>{styleSelect.value=btn.dataset.style;document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x===btn));updateSubtitleOverlay()})});
