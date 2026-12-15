@@ -19,7 +19,7 @@
 <main class="workspace">
 <section class="panel">
 <div class="panel-head"><div class="panel-title">Create your caption</div><div class="step">01 / INPUT</div></div>
-<div class="dropzone" id="dropzone"><div class="drop-inner"><div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 18 MB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button><input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" hidden></div></div>
+<div class="dropzone" id="dropzone"><div class="drop-inner"><div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button><input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" hidden></div></div>
 <div class="file-meta" id="fileMeta"><video class="file-thumb" id="videoThumb" muted></video><div class="file-info"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div><button class="remove" id="removeFile" aria-label="Remove video">×</button></div>
 <div class="two-col">
 <div class="field"><div class="field-label">Platform</div><select class="select" id="platform"><option>Instagram Reels</option><option>TikTok</option><option>YouTube Shorts</option><option>YouTube</option><option>Facebook</option><option>LinkedIn</option><option>General social</option></select></div>
@@ -32,7 +32,7 @@
 <div class="field"><div class="field-label">Anything else? <small>Optional</small></div><input class="text-input" id="context" maxlength="300" placeholder="e.g. Focus on the feeling of freedom, not the location"></div>
 <button class="btn btn-primary generate" id="generateBtn"><span>✦</span> Generate captions</button>
 <div class="status" id="status" role="status"></div>
-<p class="hint">Your video is sent to Google's Gemini API for analysis. It is not uploaded to this website or stored by ClipMuse. Free usage depends on Google's current API limits.</p>
+<p class="hint">Your video is uploaded directly to Google's Gemini File API for analysis (up to 2 GB). Google temporarily stores API files for processing. Free usage depends on Google's current API limits.</p>
 </section>
 <section class="panel output-panel">
 <div class="panel-head"><div class="panel-title">Your captions</div><div class="step">02 / RESULTS</div></div>
@@ -55,7 +55,7 @@ function setFile(file){
  clearStatus();if(!file)return;
  const allowed=['video/mp4','video/quicktime','video/webm','video/x-m4v'];
  if(!allowed.includes(file.type)){showStatus('Please choose an MP4, MOV or WEBM video.','error');return}
- if(file.size>18*1024*1024){showStatus('This video is larger than 18 MB. Choose a smaller or compressed clip.','error');return}
+ if(file.size>2*1024*1024*1024){showStatus('This video is larger than Gemini’s 2 GB per-file limit. Choose a smaller clip.','error');return}
  selectedFile=file;$('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);$('videoThumb').src=URL.createObjectURL(file);$('fileMeta').classList.add('show');$('dropzone').style.minHeight='150px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">✓</div><h3>Video ready</h3><p>Your clip is ready for its caption moment.</p><button class="btn btn-secondary" id="replaceBtn">Choose another</button>';$('replaceBtn').onclick=()=>$('videoInput').click();
 }
 $('chooseBtn').onclick=()=>$('videoInput').click();
@@ -82,20 +82,33 @@ Rules:
 - Add 3–6 relevant hashtags at the end of each caption, unless they would feel unnatural for this platform.
 - Do not include explanations, prefaces, quotation marks around captions, or markdown fences.
 - Return valid JSON only, exactly in this shape: {"captions":[{"label":"Option 1 — ...","text":"caption text with hashtags"},{"label":"Option 2 — ...","text":"caption text with hashtags"},{"label":"Option 3 — ...","text":"caption text with hashtags"}]}`;}
+async function uploadVideoToGemini(file,key,btn){
+ const startUrl='https://generativelanguage.googleapis.com/upload/v1beta/files?key='+encodeURIComponent(key);
+ const start=await fetch(startUrl,{method:'POST',headers:{'X-Goog-Upload-Protocol':'resumable','X-Goog-Upload-Command':'start','X-Goog-Upload-Header-Content-Length':String(file.size),'X-Goog-Upload-Header-Content-Type':file.type,'Content-Type':'application/json'},body:JSON.stringify({file:{display_name:file.name}})});
+ const startText=await start.text();if(!start.ok)throw new Error('Gemini upload could not start: '+startText.slice(0,400));
+ const uploadUrl=start.headers.get('x-goog-upload-url');if(!uploadUrl)throw new Error('Google did not return an upload session URL. Try another browser or a smaller video.');
+ const uploaded=await new Promise((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open('POST',uploadUrl);xhr.setRequestHeader('X-Goog-Upload-Offset','0');xhr.setRequestHeader('X-Goog-Upload-Command','upload, finalize');xhr.upload.onprogress=e=>{if(e.lengthComputable){const pct=Math.round(e.loaded/e.total*100);btn.innerHTML='<span class="spinner"></span> Uploading video '+pct+'%…';showStatus('Uploading your video to Google Gemini: '+pct+'%. Keep this tab open.','info')}};xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){try{resolve(JSON.parse(xhr.responseText))}catch{reject(new Error('Google returned an unreadable upload response.'))}}else reject(new Error('Video upload failed ('+xhr.status+'): '+xhr.responseText.slice(0,350)))};xhr.onerror=()=>reject(new Error('Network error while uploading. Check your connection and try again.'));xhr.onabort=()=>reject(new Error('Video upload was cancelled.'));xhr.send(file)});
+ const info=uploaded.file||uploaded;if(!info.name||!info.uri)throw new Error('Google uploaded the video but did not return a usable file reference.');return info;
+}
+async function waitForGeminiFile(info,key,btn){
+ for(let i=0;i<120;i++){if(info.state==='ACTIVE')return info;if(info.state==='FAILED')throw new Error('Google could not process this video. Try a standard MP4 (H.264 video + AAC audio).');btn.innerHTML='<span class="spinner"></span> Processing video…';showStatus('Google is preparing your video for AI analysis. This can take a few minutes.','info');await new Promise(r=>setTimeout(r,5000));const res=await fetch('https://generativelanguage.googleapis.com/v1beta/'+info.name+'?key='+encodeURIComponent(key));const raw=await res.json();if(!res.ok)throw new Error(raw?.error?.message||'Could not check video processing status.');info=raw.file||raw;}
+ throw new Error('Google is still processing this video after 10 minutes. Try a shorter clip.');
+}
 async function generate(){
  if(!selectedFile){showStatus('Upload a video first so ClipMuse can understand what happens in it.','error');return}
  const key=readKey();if(!key){openSettings();showStatus('Add your free Gemini API key to start generating.','info');return}
- const btn=$('generateBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Watching your video…';clearStatus();showStatus('Analysing the video and shaping three caption ideas. This can take a little while.','info');
+ const btn=$('generateBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Preparing upload…';clearStatus();
  try{
-  const base64=await fileToBase64(selectedFile);lastPrompt=buildPrompt();
-  const endpoint='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+encodeURIComponent(key);
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{inlineData:{mimeType:selectedFile.type,data:base64}},{text:lastPrompt}]}],generationConfig:{temperature:0.85,responseMimeType:'application/json'}})});
-  const data=await response.json();if(!response.ok){const msg=data?.error?.message||'The Gemini API request failed.';throw new Error(msg)}
+  lastPrompt=buildPrompt();const uploaded=await uploadVideoToGemini(selectedFile,key,btn);const ready=await waitForGeminiFile(uploaded,key,btn);
+  btn.innerHTML='<span class="spinner"></span> Writing your captions…';showStatus('Video ready. Gemini is watching it and writing your caption options.','info');
+  const endpoint='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(key);
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{file_data:{mime_type:ready.mimeType||selectedFile.type,file_uri:ready.uri}},{text:lastPrompt}]}],generationConfig:{temperature:0.85,responseMimeType:'application/json'}})});
+  const data=await response.json();if(!response.ok)throw new Error(data?.error?.message||'The Gemini API request failed.');
   const raw=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';if(!raw)throw new Error('The AI returned an empty response. Try again with a shorter video.');
-  let parsed;try{parsed=JSON.parse(raw.replace(/^```json\s*/i,'').replace(/\s*```$/,''))}catch{throw new Error('The AI response could not be read. Please try again.')}
+  let parsed;try{parsed=JSON.parse(raw.replace(/^\`\`\`json\s*/i,'').replace(/\s*\`\`\`$/,''))}catch{throw new Error('The AI response could not be read. Please try again.')}
   if(!Array.isArray(parsed.captions)||!parsed.captions.length)throw new Error('No captions were returned. Please try again.');
   lastCaptions=parsed.captions.slice(0,3);renderCaptions();showStatus('Your captions are ready. Pick your favourite, copy it, and post.','info');
- }catch(err){showStatus((err.message||'Something went wrong.')+' If this continues, check your API key and Google AI Studio quota.','error')}
+ }catch(err){showStatus((err.message||'Something went wrong.')+' Check your API key, browser connection and Google AI Studio quota.','error')}
  finally{btn.disabled=false;btn.innerHTML='<span>✦</span> Generate captions'}
 }
 function renderCaptions(){
