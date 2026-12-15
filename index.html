@@ -32,11 +32,11 @@
 <div class="field"><div class="field-label">Anything else? <small>Optional</small></div><input class="text-input" id="context" maxlength="300" placeholder="e.g. Focus on the feeling of freedom, not the location"></div>
 <button class="btn btn-primary generate" id="generateBtn"><span>✦</span> Generate subtitles</button>
 <div class="status" id="status" role="status"></div>
-<p class="hint">Your video is uploaded directly to Google's Gemini File API for analysis (up to 2 GB). Google temporarily stores API files for processing. Free usage depends on Google's current API limits.</p>
+<p class="hint">Your video is uploaded to Google's Gemini File API for speech transcription. The final subtitled video is rendered in your browser. Free usage depends on Google's current API limits.</p>
 </section>
 <section class="panel output-panel">
 <div class="panel-head"><div class="panel-title">Your subtitled video</div><div class="step">02 / RESULTS</div></div>
-<div class="empty-state" id="emptyState"><div><div class="empty-illustration">✎</div><h3>Your next great caption starts here.</h3><p>Upload a video and let AI find the moments, mood and message worth putting into words.</p></div></div>
+<div class="empty-state" id="emptyState"><div><div class="empty-illustration">✎</div><h3>Your subtitles will appear here.</h3><p>ClipMuse will transcribe the speech, time each line, and export a video with subtitles burned in.</p></div></div>
 <div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="result-actions"><button class="btn btn-secondary" id="regenerateBtn">↻ Transcribe again</button><button class="btn btn-primary" id="renderBtn">↓ Export subtitled video</button></div><button class="btn btn-secondary" id="downloadSrtBtn" style="width:100%;margin-top:9px">Download .SRT subtitles</button><div id="subtitleList" class="subtitle-list"></div></div>
 </section>
 </main>
@@ -57,7 +57,7 @@ function setFile(file){
  const allowed=['video/mp4','video/quicktime','video/webm','video/x-m4v'];
  if(!allowed.includes(file.type)){showStatus('Please choose an MP4, MOV or WEBM video.','error');return}
  if(file.size>2*1024*1024*1024){showStatus('This video is larger than Gemini’s 2 GB per-file limit. Choose a smaller clip.','error');return}
- selectedFile=file;$('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);$('videoThumb').src=URL.createObjectURL(file);$('fileMeta').classList.add('show');$('dropzone').style.minHeight='150px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">✓</div><h3>Video ready</h3><p>Your clip is ready for its caption moment.</p><button class="btn btn-secondary" id="replaceBtn">Choose another</button>';$('replaceBtn').onclick=()=>$('videoInput').click();
+ selectedFile=file;$('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);$('videoThumb').src=URL.createObjectURL(file);$('fileMeta').classList.add('show');$('dropzone').style.minHeight='150px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">✓</div><h3>Video ready</h3><p>Your clip is ready for subtitle transcription.</p><button class="btn btn-secondary" id="replaceBtn">Choose another</button>';$('replaceBtn').onclick=()=>$('videoInput').click();
 }
 $('chooseBtn').onclick=()=>$('videoInput').click();
 $('videoInput').addEventListener('change',e=>setFile(e.target.files[0]));
@@ -92,7 +92,7 @@ async function generate(){
   lastPrompt=buildPrompt();const uploaded=await uploadVideoToGemini(selectedFile,key,btn);const ready=await waitForGeminiFile(uploaded,key,btn);
   btn.innerHTML='<span class="spinner"></span> Transcribing speech…';showStatus('Gemini is listening to the video and timing the spoken words.','info');
   const endpoint='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent?key='+encodeURIComponent(key);
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{file_data:{mime_type:ready.mimeType||selectedFile.type,file_uri:ready.uri}},{text:lastPrompt}]}],generationConfig:{temperature:0.15,responseMimeType:'application/json'}})});
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{fileData:{mimeType:ready.mimeType||selectedFile.type,fileUri:ready.uri}},{text:lastPrompt}]}],generationConfig:{temperature:0.15,responseMimeType:'application/json'}})});
   const data=await response.json();if(!response.ok)throw new Error(data?.error?.message||'The Gemini API request failed.');
   const raw=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';if(!raw)throw new Error('The AI returned an empty response.');
   const parsed=JSON.parse(raw.replace(/^\`\`\`json\s*/i,'').replace(/\s*\`\`\`$/,''));
