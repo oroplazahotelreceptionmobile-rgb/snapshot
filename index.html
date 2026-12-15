@@ -36,6 +36,23 @@
 @keyframes clipWordIn{from{opacity:0;transform:translateY(7px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes clipBounce{0%{opacity:0;transform:translateY(24px) scale(.9)}65%{opacity:1;transform:translateY(-4px) scale(1.025)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes clipCinematic{from{opacity:0;filter:blur(8px);transform:translateY(12px) scale(1.035)}to{opacity:1;filter:blur(0);transform:translateY(0) scale(1)}}
+
+.style-gallery{margin:12px 0 18px}.style-gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+.style-swatch{min-height:76px;border:1px solid var(--line);border-radius:12px;background:#171a20;color:#fff;padding:10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;overflow:hidden}
+.style-swatch.selected{border:2px solid var(--lime);background:#20251c}
+.style-swatch small{font-size:10px;color:#aeb4c0}.swatch-main{font-size:15px;font-weight:900;text-shadow:1px 2px 3px #000}
+.swatch-main.yellow{color:#ffe34d}.swatch-main.boxed{background:#050505;padding:5px 10px;border-radius:5px}.swatch-main.tiktok{font-weight:1000;text-shadow:2px 2px #ff2d75,-2px -2px #22e6e0}
+.swatch-main.purple{color:#e8b6ff;text-shadow:0 0 9px #bd42ff}.swatch-main.neon{color:#d9fff9;text-shadow:0 0 10px #00f5d4}
+.swatch-main.serif{font-family:Georgia,serif;font-style:italic}.swatch-main.gradient{color:#ffe17a;text-shadow:2px 3px #ff4b8b}
+.swatch-main.pill{background:#080a10;border-radius:30px;padding:5px 12px}.swatch-main.under{text-decoration:underline;text-decoration-color:#c7ff63;text-decoration-thickness:2px}
+.editorial-swatch>span{display:flex;align-items:baseline;gap:5px}.editorial-swatch b{font-size:11px;font-weight:600;color:#d7d9df}.editorial-swatch strong{font-size:23px;letter-spacing:-1px;color:#fff;font-weight:1000}
+.position-hint{font-size:11px;color:var(--muted);margin:5px 0 9px}.video-preview-wrap{touch-action:pan-y}
+.subtitle-overlay{pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
+.subtitle-overlay.dragging{cursor:grabbing;outline:1px dashed rgba(213,255,112,.8);outline-offset:8px}
+.subtitle-overlay[data-style="Editorial 2+1"]{display:flex;align-items:baseline;justify-content:center;gap:.32em;white-space:nowrap;text-shadow:none}
+.subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word{font-size:.52em;font-weight:600;letter-spacing:.02em;color:#f1f1f1!important;text-shadow:0 2px 4px #000}
+.subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word:nth-of-type(3){font-size:1.65em;font-weight:1000;letter-spacing:-.055em;color:#fff!important;text-shadow:0 3px 8px #000}
+.subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word.active{color:#d5ff70!important}
 </style>
 </head>
 <body>
@@ -49,8 +66,21 @@
 <div class="file-meta" id="fileMeta"><video class="file-thumb" id="videoThumb" muted></video><div class="file-info"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div><button class="remove" id="removeFile" aria-label="Remove video">×</button></div>
 <div class="two-col">
 <div class="field"><div class="field-label">Subtitle language</div><select class="select" id="language"><option>Same language as spoken</option><option>English</option><option>Egyptian Arabic</option><option>Arabic (Modern Standard)</option><option>Italian</option><option>Spanish</option><option>French</option></select></div>
-<div class="field"><div class="field-label">Subtitle style</div><select class="select" id="style"><option>Classic white</option><option>Creator yellow</option><option>Minimal dark box</option><option>TikTok bold</option><option>Karaoke purple</option><option>Neon glow</option><option>Elegant serif</option><option>Gradient pop</option><option>Compact pill</option><option>Clean underline</option></select></div>
+<div class="field"><div class="field-label">Subtitle style</div><select class="select" id="style"><option>Classic white</option><option>Creator yellow</option><option>Minimal dark box</option><option>TikTok bold</option><option>Karaoke purple</option><option>Neon glow</option><option>Elegant serif</option><option>Gradient pop</option><option>Compact pill</option><option>Clean underline</option><option>Editorial 2+1</option></select></div>
 </div>
+<div class="style-gallery" id="styleGallery"><div class="field-label">Style previews · tap to try</div><div class="style-gallery-grid">
+<button type="button" class="style-swatch" data-style="Classic white"><span class="swatch-main">Stay curious</span><small>Classic</small></button>
+<button type="button" class="style-swatch" data-style="Creator yellow"><span class="swatch-main yellow">Make it happen</span><small>Creator yellow</small></button>
+<button type="button" class="style-swatch" data-style="Minimal dark box"><span class="swatch-main boxed">Find your way</span><small>Dark box</small></button>
+<button type="button" class="style-swatch" data-style="TikTok bold"><span class="swatch-main tiktok">NO LIMITS</span><small>TikTok bold</small></button>
+<button type="button" class="style-swatch" data-style="Karaoke purple"><span class="swatch-main purple">Feel the moment</span><small>Karaoke</small></button>
+<button type="button" class="style-swatch" data-style="Neon glow"><span class="swatch-main neon">Night drive</span><small>Neon glow</small></button>
+<button type="button" class="style-swatch" data-style="Elegant serif"><span class="swatch-main serif">A quiet life</span><small>Elegant</small></button>
+<button type="button" class="style-swatch" data-style="Gradient pop"><span class="swatch-main gradient">Dream bigger</span><small>Gradient pop</small></button>
+<button type="button" class="style-swatch" data-style="Compact pill"><span class="swatch-main pill">Keep moving</span><small>Compact pill</small></button>
+<button type="button" class="style-swatch" data-style="Clean underline"><span class="swatch-main under">One more try</span><small>Underline</small></button>
+<button type="button" class="style-swatch editorial-swatch" data-style="Editorial 2+1"><span><b>we</b><b>are</b><strong>ALIVE</strong></span><small>Editorial 2+1</small></button>
+</div></div>
 <div class="two-col">
 <div class="field"><div class="field-label">Subtitle animation</div><select class="select" id="subtitleAnimation"><option value="fade-up">Fade up</option><option value="pop">Pop in</option><option value="slide">Slide from side</option><option value="typewriter">Word reveal</option><option value="bounce">Soft bounce</option><option value="cinematic">Cinematic focus</option></select></div>
 <div class="field"><div class="field-label">Word highlighting</div><select class="select" id="wordHighlight"><option value="karaoke">Karaoke — active word</option><option value="none">Off — full line</option><option value="underline">Underline active word</option><option value="box">Highlight active word</option></select></div>
@@ -71,7 +101,9 @@
 <section class="panel output-panel">
 <div class="panel-head"><div class="panel-title">Your subtitled video</div><div class="step">02 / RESULTS</div></div>
 <div class="empty-state" id="emptyState"><div><div class="empty-illustration">✎</div><h3>Your subtitles will appear here.</h3><p>ClipMuse will transcribe the speech, time each line, and export a video with subtitles burned in.</p></div></div>
-<div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="result-actions"><button class="btn btn-secondary" id="regenerateBtn">↻ Transcribe again</button><button class="btn btn-primary" id="renderBtn">↓ Export subtitled video</button></div><button class="btn btn-secondary" id="downloadSrtBtn" style="width:100%;margin-top:9px">Download .SRT subtitles</button><div id="subtitleList" class="subtitle-list"></div></div>
+<div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="two-col">
+<div class="field"><div class="field-label">Subtitle position · drag text on video</div><div class="position-hint">Grab the subtitles in the preview and move them anywhere.</div><button type="button" class="btn btn-secondary" id="resetSubtitlePosition" style="width:100%">↺ Reset position</button></div>
+</div><div class="result-actions"><button class="btn btn-secondary" id="regenerateBtn">↻ Transcribe again</button><button class="btn btn-primary" id="renderBtn">↓ Export subtitled video</button></div><button class="btn btn-secondary" id="downloadSrtBtn" style="width:100%;margin-top:9px">Download .SRT subtitles</button><div id="subtitleList" class="subtitle-list"></div></div>
 </section>
 </main>
 <footer class="footer"><span>© 2026 ClipMuse · A little help for your next big idea.</span><span>AI by Google Gemini · <a href="https://ai.google.dev/gemini-api/docs" target="_blank" rel="noopener">API info</a></span></footer>
@@ -145,23 +177,35 @@ function renderSubtitles(){
  subtitleSegments.forEach((seg,i)=>{const row=document.createElement('div');row.className='subtitle-row';const time=document.createElement('span');time.className='subtitle-time';time.textContent=formatSrtTime(seg.start)+' – '+formatSrtTime(seg.end);const words=document.createElement('span');words.className='subtitle-words';words.textContent=seg.text;row.append(time,words);row.onclick=()=>{$('previewVideo').currentTime=seg.start;$('previewVideo').play()};list.append(row)});
  updateSubtitleOverlay();
 }
-let lastOverlaySegment=-1;
+let lastOverlaySegment=-1,subtitlePosition={x:50,y:85};
 function updateSubtitleOverlay(){
  const video=$('previewVideo'),t=video.currentTime,idx=subtitleSegments.findIndex(x=>t>=x.start&&t<=x.end),o=$('subtitleOverlay');
  const style=$('style').value,animation=$('subtitleAnimation').value,highlight=$('wordHighlight').value;
  o.dataset.style=style;o.dataset.animation=animation;o.dataset.highlight=highlight;o.dataset.transition='cinematic';
  o.style.background=style==='Minimal dark box'?'rgba(0,0,0,.72)':style==='Compact pill'?'rgba(10,12,18,.82)':'transparent';
  o.style.color=style==='Creator yellow'?'#ffe34d':style==='Karaoke purple'?'#f4d5ff':style==='Neon glow'?'#d9fff9':style==='Gradient pop'?'#ffe17a':'#fff';
- o.style.padding=style==='Minimal dark box'?'10px 14px':'4px';o.style.left=style==='Compact pill'?'12%':'5%';o.style.right=style==='Compact pill'?'12%':'5%';
+ o.style.padding=style==='Minimal dark box'?'10px 14px':'4px';o.style.left=style==='Compact pill'?'12%':'5%';o.style.right=style==='Compact pill'?'12%':'5%';o.style.left=subtitlePosition.x+'%';o.style.right='auto';o.style.width='90%';o.style.bottom=(100-subtitlePosition.y)+'%';o.style.transform='translate(-50%,50%)';o.style.top='auto';
  if(idx<0){o.replaceChildren();lastOverlaySegment=-1;return}
  const seg=subtitleSegments[idx],words=seg.text.trim().split(/\s+/),duration=Math.max(.08,seg.end-seg.start);
  const active=Math.min(words.length-1,Math.max(0,Math.floor((t-seg.start)/duration*words.length)));
  if(idx!==lastOverlaySegment){
-  o.replaceChildren();words.forEach((word,i)=>{const span=document.createElement('span');span.className='subtitle-word';span.textContent=word;span.style.setProperty('--word-index',i);o.append(span,document.createTextNode(i===words.length-1?'':' '))});
+  o.replaceChildren();words.forEach((word,i)=>{const span=document.createElement('span');span.className='subtitle-word';span.textContent=word;span.style.setProperty('--word-index',i);if(style==='Editorial 2+1'&&i<2)span.classList.add('editorial-small');if(style==='Editorial 2+1'&&i===2)span.classList.add('editorial-big');o.append(span,document.createTextNode(i===words.length-1?'':' '))});
   o.classList.remove('entering');void o.offsetWidth;o.classList.add('entering');lastOverlaySegment=idx;
  }
  const spans=o.querySelectorAll('.subtitle-word');spans.forEach((span,i)=>{span.classList.toggle('active',highlight!=='none'&&i===active)});
 }
+
+const styleSelect=$('style');
+document.querySelectorAll('.style-swatch').forEach(btn=>{btn.addEventListener('click',()=>{styleSelect.value=btn.dataset.style;document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x===btn));updateSubtitleOverlay()})});
+styleSelect.addEventListener('change',()=>{document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x.dataset.style===styleSelect.value));updateSubtitleOverlay()});
+let dragState=null;
+const overlayElement=$('subtitleOverlay'),previewWrap=document.querySelector('.video-preview-wrap');
+overlayElement.addEventListener('pointerdown',e=>{if(!subtitleSegments.length)return;e.preventDefault();overlayElement.setPointerCapture(e.pointerId);overlayElement.classList.add('dragging');dragState={x:e.clientX,y:e.clientY,originX:subtitlePosition.x,originY:subtitlePosition.y};});
+overlayElement.addEventListener('pointermove',e=>{if(!dragState)return;const rect=previewWrap.getBoundingClientRect();subtitlePosition.x=Math.max(5,Math.min(95,dragState.originX+(e.clientX-dragState.x)/rect.width*100));subtitlePosition.y=Math.max(8,Math.min(94,dragState.originY+(e.clientY-dragState.y)/rect.height*100));updateSubtitleOverlay()});
+const stopDrag=()=>{dragState=null;overlayElement.classList.remove('dragging')};
+overlayElement.addEventListener('pointerup',stopDrag);overlayElement.addEventListener('pointercancel',stopDrag);
+$('resetSubtitlePosition').addEventListener('click',()=>{subtitlePosition={x:50,y:85};updateSubtitleOverlay()});
+
 $('previewVideo').addEventListener('timeupdate',updateSubtitleOverlay);
 $('previewVideo').addEventListener('seeked',updateSubtitleOverlay);
 $('downloadSrtBtn').onclick=()=>{const srt=subtitleSegments.map((x,i)=>(i+1)+'\n'+formatSrtTime(x.start)+' --> '+formatSrtTime(x.end)+'\n'+x.text).join('\n\n');downloadBlob(srt,'clipmuse-subtitles.srt','text/plain;charset=utf-8')};
@@ -177,7 +221,7 @@ function paintSubtitle(ctx,canvas,seg,t){
  else if(animation==='slide'){alpha=progress;offsetX=(1-progress)*38}
  else if(animation==='bounce'){alpha=progress;offsetY=(1-progress)*24-(progress<.65?Math.sin(progress/.65*Math.PI)*4:0)}
  else if(animation==='cinematic'){alpha=progress;scale=1.035-.035*progress;blur=(1-progress)*4;offsetY=(1-progress)*12}
- ctx.save();ctx.globalAlpha=alpha;ctx.translate(canvas.width/2+offsetX,canvas.height*.88+offsetY);ctx.scale(scale,scale);ctx.filter=blur?'blur('+blur+'px)':'none';
+ ctx.save();ctx.globalAlpha=alpha;ctx.translate(canvas.width*subtitlePosition.x/100+offsetX,canvas.height*(1-subtitlePosition.y/100)+offsetY);ctx.scale(scale,scale);ctx.filter=blur?'blur('+blur+'px)':'none';
  ctx.font=(style==='Elegant serif'?'italic 600 ':'900 ')+size+'px '+(style==='Elegant serif'?'Georgia,serif':'Arial,sans-serif');
  const lines=[];let line=[],lineWidth=0;
  words.forEach((word,i)=>{const w=ctx.measureText(word).width,space=ctx.measureText(' ').width;if(line.length&&lineWidth+space+w>max){lines.push(line);line=[];lineWidth=0}line.push({word,index:i,width:w});lineWidth+= (line.length>1?space:0)+w});if(line.length)lines.push(line);
@@ -185,7 +229,7 @@ function paintSubtitle(ctx,canvas,seg,t){
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';
  shown.forEach((items,row)=>{const total=items.reduce((sum,x,i)=>sum+x.width+(i?ctx.measureText(' ').width:0),0);let x=-total/2,y=startY+row*lh;
   if(style==='Minimal dark box'||style==='Compact pill'){const pad=style==='Compact pill'?26:18,h=lh*.96;ctx.fillStyle='rgba(8,10,16,.82)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-total/2-pad/2,y-h/2,total+pad,h,style==='Compact pill'?h/2:10);else ctx.rect(-total/2-pad/2,y-h/2,total+pad,h);ctx.fill()}
-  items.forEach((item,i)=>{const isActive=item.index===active&&highlight!=='none',w=item.width;
+  items.forEach((item,i)=>{const isActive=item.index===active&&highlight!=='none',w=item.width;const editorial=style==='Editorial 2+1';if(editorial){ctx.font=(item.index<2?'600 ':'1000 ')+(item.index<2?size*.52:size*1.65)+'px Arial,sans-serif'}
    if(isActive&&highlight==='box'){ctx.fillStyle='#d5ff70';ctx.fillRect(x-3,y-size*.52,w+6,size*1.04)}
    if(isActive&&highlight==='underline'){ctx.strokeStyle='#d5ff70';ctx.lineWidth=Math.max(2,size*.07);ctx.beginPath();ctx.moveTo(x,y+size*.55);ctx.lineTo(x+w,y+size*.55);ctx.stroke()}
    if(style==='TikTok bold'){ctx.lineWidth=size*.12;ctx.strokeStyle='#22e6e0';ctx.strokeText(item.word,x-3,y-2);ctx.strokeStyle='#ff2d75';ctx.strokeText(item.word,x+3,y+2)}
