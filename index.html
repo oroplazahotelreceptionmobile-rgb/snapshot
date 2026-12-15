@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101114"><meta name="description" content="Turn any video into scroll-stopping social captions with AI.">
-<title>ClipMuse — AI video caption studio</title>
+<meta name="theme-color" content="#101114"><meta name="description" content="A local-first browser video editor with AI subtitles, editable timeline, animated caption styles and export tools.">
+<title>ClipMuse Studio — Browser Video Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -79,15 +79,60 @@
 .timeline-empty{padding:14px;color:#9299a6;font-size:11px}
 @media(max-width:600px){.timeline-topbar{align-items:flex-start;flex-direction:column}.timeline-tools{width:100%;justify-content:flex-end}.timeline-hint{display:none}}
 
+
+/* Editor-first workspace */
+.shell{max-width:1680px;padding:16px 22px 30px}.topbar{margin-bottom:12px}.hero{display:none}
+.workspace{grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:14px;align-items:start}
+.panel{border-radius:13px;padding:17px}.output-panel{min-height:0}.dropzone{min-height:150px}
+.output-panel .video-preview-wrap{margin:6px auto 12px;max-width:100%;max-height:590px;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9}
+.video-preview-wrap video{width:100%;height:100%;max-height:590px;object-fit:contain}
+.project-actions{display:flex;align-items:center;gap:7px}.mini-btn{padding:8px 10px;font-size:10px}.free-pill{white-space:nowrap}
+.timeline-editor{margin-top:12px}.timeline-canvas{min-height:222px}
+.timeline-track-label{position:absolute;left:0;width:76px;height:46px;display:flex;align-items:center;padding-left:10px}
+.timeline-track-label.video-label{top:36px}.timeline-track-label.subtitle-label{top:96px}.timeline-track-label.audio-label{top:156px}
+.timeline-track{position:absolute;left:76px;top:36px;height:46px;margin:0;border-radius:6px}
+.timeline-track#timelineTrack{top:96px;height:46px}.timeline-track.audio-track{top:156px;height:46px}
+.timeline-clip{top:4px;height:36px}.timeline-playhead{z-index:8}
+.media-track{background:#1b2028}
+.track-media-clip{position:absolute;top:4px;height:36px;left:0;border-radius:6px;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:700}
+.track-video-clip{background:linear-gradient(110deg,#294b5d,#1e3545);border:1px solid #497a91;color:#d8f4ff}
+.track-audio-clip{background:linear-gradient(110deg,#57406f,#30263e);border:1px solid #8863a7;color:#f1dfff}
+.editor-actionbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:9px 0;border-top:1px solid #2a2e37;border-bottom:1px solid #2a2e37}
+.editor-action-group{display:flex;gap:6px;flex-wrap:wrap}
+.mini-action{border:1px solid #3a414d;background:#232832;color:#e6eaf0;border-radius:7px;padding:8px 10px;font-size:10px;font-weight:700}
+.mini-action:hover{border-color:var(--lime);color:var(--lime)}.danger-action:hover{border-color:#df7880;color:#ff9ba2}
+.editor-settings-block,.subtitle-inspector,.project-shelf{background:#14171d;border:1px solid #2c313b;border-radius:10px;padding:12px;margin:12px 0}
+.editor-settings-block .field,.subtitle-inspector .field{margin-top:10px}
+.audio-editor-row{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #2c313b}
+.audio-editor-row>div{min-width:0;flex:1}.audio-file-name{font-size:10px;color:#9ca5b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicPreview{width:100%;height:30px;margin-top:8px;accent-color:var(--lime)}
+.design-colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.design-colors label{display:flex;align-items:center;gap:6px;flex:1;min-width:84px;color:#c5cad3;font-size:10px}
+.design-colors input{width:30px;height:27px;border:1px solid #444b56;border-radius:5px;background:#20232a;padding:2px}
+.subtitle-inspector .range-input{min-height:32px}
+.project-shelf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px}
+.project-shelf>div{grid-column:1/-1}.project-shelf select{grid-column:1/2}
+.subtitle-overlay{resize:both;overflow:auto;min-width:80px;max-width:96%;max-height:88%;z-index:3;padding:4px}
+.subtitle-overlay .subtitle-word.active{color:var(--subtitle-highlight,#d5ff70)!important}
+.subtitle-list{max-height:220px}.subtitle-row{align-items:center;gap:8px}
+.subtitle-row .subtitle-time-input{width:80px;flex:0 0 80px;background:#171a20;border:1px solid #353b46;color:#d7e1ee;border-radius:6px;padding:7px 5px;font:10px ui-monospace,monospace}
+.subtitle-row .subtitle-text-input{min-width:0;flex:1;background:#171a20;border:1px solid #353b46;color:#edf0f5;border-radius:6px;padding:7px 8px;font-size:11px}
+.subtitle-row input:focus{outline:1px solid var(--lime);border-color:var(--lime)}
+.footer{margin-top:14px}
+@media(max-width:1050px){.workspace{grid-template-columns:1fr}.output-panel{order:1}.workspace>.panel:first-child{order:2}}
+@media(max-width:650px){.shell{padding:10px 9px 24px}.panel{padding:12px}.topbar{align-items:flex-start}.project-actions{gap:4px;flex-wrap:wrap;justify-content:flex-end}.mini-btn{padding:7px 8px}.editor-actionbar{flex-direction:column}.project-shelf{grid-template-columns:1fr 1fr}.project-shelf>div{grid-column:1/-1}.project-shelf select{grid-column:1/-1}.audio-editor-row{flex-wrap:wrap}}
+
+.subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word.editorial-small{font-size:.52em;font-weight:600;letter-spacing:.02em;color:#f1f1f1!important}.subtitle-overlay[data-style="Editorial 2+1"] .subtitle-word.editorial-big{font-size:1.65em;font-weight:1000;letter-spacing:-.055em;color:#fff!important}
 </style>
 </head>
 <body>
 <div class="shell">
-<header class="topbar"><div class="brand"><div class="brand-mark">✳</div><span>clip<em>muse</em></span></div><div class="top-right"><span>Made for creators</span><span class="free-pill">FREE TO START</span><button class="settings" id="settingsBtn">API settings</button></div></header>
+<header class="topbar"><div class="brand"><div class="brand-mark">✳</div><span>clip<em>muse</em></span></div><div class="top-right"><span>Made for creators</span><span class="free-pill">FREE · NO WATERMARK</span><div class="project-actions"><button class="btn btn-secondary mini-btn" id="saveProjectBtn">Save</button><button class="btn btn-secondary mini-btn" id="loadProjectBtn">Open</button><button class="btn btn-secondary mini-btn" id="exportProjectBtn">Export</button><button class="settings" id="settingsBtn">API settings</button></div></div></header>
+<input type="file" id="srtFileInput" accept=".srt,.vtt,text/plain,text/vtt" hidden><input type="file" id="projectFileInput" accept=".json,.cproj,application/json" hidden><input type="file" id="musicInput" accept="audio/*" hidden>
 <section class="hero"><div class="eyebrow"><span class="spark">✦</span> YOUR VIDEO, WITH WORDS</div><h1>Put every word<br><span>on screen.</span></h1><p>Upload a video. Transcribe the spoken words, synchronize each subtitle, and export a new video with subtitles burned into the footage.</p></section>
 <main class="workspace">
 <section class="panel">
-<div class="panel-head"><div class="panel-title">Create subtitles</div><div class="step">01 / INPUT</div></div>
+<div class="panel-head"><div class="panel-title">Media & AI</div><div class="step">01 / INPUT</div></div>
 <div class="dropzone" id="dropzone"><div class="drop-inner"><div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button><input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" hidden></div></div>
 <div class="file-meta" id="fileMeta"><video class="file-thumb" id="videoThumb" muted></video><div class="file-info"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div><button class="remove" id="removeFile" aria-label="Remove video">×</button></div>
 <div class="two-col">
@@ -125,12 +170,58 @@
 <p class="hint">Your video is uploaded to Google's Gemini File API for speech transcription. The final subtitled video is rendered in your browser. Free usage depends on Google's current API limits.</p>
 </section>
 <section class="panel output-panel">
-<div class="panel-head"><div class="panel-title">Your subtitled video</div><div class="step">02 / RESULTS</div></div>
+<div class="panel-head"><div class="panel-title">Preview monitor</div><div class="step">02 / EDIT</div></div>
 <div class="empty-state" id="emptyState"><div><div class="empty-illustration">✎</div><h3>Your subtitles will appear here.</h3><p>ClipMuse will transcribe the speech, time each line, and export a video with subtitles burned in.</p></div></div>
 <div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="timeline-editor" id="timelineEditor">
- <div class="timeline-topbar"><div><div class="timeline-heading">Timeline</div><div class="timeline-subheading">Edit subtitle timing like a video editor</div></div><div class="timeline-tools"><button type="button" id="timelineZoomOut" aria-label="Zoom out">−</button><input class="timeline-zoom" id="timelineZoom" type="range" min="24" max="120" value="54" step="6" aria-label="Timeline zoom"><button type="button" id="timelineZoomIn" aria-label="Zoom in">+</button></div></div>
+ <div class="timeline-topbar"><div><div class="timeline-heading">Timeline</div><div class="timeline-subheading">Multi-lane view · drag cues · trim timing</div></div><div class="timeline-tools"><button type="button" id="timelineZoomOut" aria-label="Zoom out">−</button><input class="timeline-zoom" id="timelineZoom" type="range" min="24" max="120" value="54" step="6" aria-label="Timeline zoom"><button type="button" id="timelineZoomIn" aria-label="Zoom in">+</button></div></div>
  <div class="timeline-transport"><button type="button" id="timelinePlay">▶ Play</button><button type="button" id="timelinePause">Ⅱ Pause</button><span class="timeline-timecode" id="timelineTimecode">00:00.0 / 00:00.0</span><span class="timeline-hint">Drag clips to move · drag edges to trim · click ruler to seek</span></div>
- <div class="timeline-scroll" id="timelineScroll"><div class="timeline-canvas" id="timelineCanvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="timeline-track-label">SUBTITLES</div><div class="timeline-track" id="timelineTrack"></div><div class="timeline-playhead" id="timelinePlayhead"></div></div></div>
+ <div class="timeline-scroll" id="timelineScroll"><div class="timeline-canvas" id="timelineCanvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="timeline-track-label video-label">VIDEO</div><div class="timeline-track media-track" id="videoTrack"></div><div class="timeline-track-label subtitle-label">SUBTITLES</div><div class="timeline-track" id="timelineTrack"></div><div class="timeline-track-label audio-label">AUDIO</div><div class="timeline-track media-track audio-track" id="audioTrack"></div><div class="timeline-playhead" id="timelinePlayhead"></div></div></div>
+</div>
+<div class="editor-actionbar">
+  <div class="editor-action-group"><button type="button" id="undoBtn" class="mini-action" title="Undo · Ctrl+Z">↶ Undo</button><button type="button" id="redoBtn" class="mini-action" title="Redo · Ctrl+Shift+Z">↷ Redo</button><button type="button" id="splitSubtitleBtn" class="mini-action" title="Split subtitle at playhead · S">Split at playhead</button><button type="button" id="deleteSubtitleBtn" class="mini-action danger-action" title="Delete selected subtitle · Delete">Delete clip</button></div>
+  <div class="editor-action-group"><button type="button" id="importSrtBtn" class="mini-action">Import SRT / VTT</button><button type="button" id="exportVttBtn" class="mini-action">Export VTT</button></div>
+</div>
+<div class="editor-settings-block">
+  <div class="field-label">Project canvas</div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Aspect ratio</div><select class="select" id="aspectRatio"><option value="source">Original video</option><option value="9:16">9:16 · Shorts / Reels</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Portrait post</option></select></div>
+    <div class="field"><div class="field-label">Preview speed</div><select class="select" id="playbackSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+  </div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Video in · seconds</div><input class="text-input" id="trimStart" type="number" min="0" step="0.01" value="0"></div>
+    <div class="field"><div class="field-label">Video out · seconds</div><input class="text-input" id="trimEnd" type="number" min="0" step="0.01" placeholder="Video end"></div>
+  </div>
+  <div class="field"><div class="field-label">Quick color grade</div><div class="two-col"><div class="field"><div class="field-label">Brightness <span id="brightnessLabel">100%</span></div><input class="range-input" id="brightness" type="range" min="50" max="150" value="100"></div><div class="field"><div class="field-label">Contrast <span id="contrastLabel">100%</span></div><input class="range-input" id="contrast" type="range" min="50" max="150" value="100"></div></div><div class="field"><div class="field-label">Saturation <span id="saturationLabel">100%</span></div><input class="range-input" id="saturation" type="range" min="0" max="200" value="100"></div></div>
+  <div class="audio-editor-row">
+    <div><div class="field-label">Background audio</div><div class="audio-file-name" id="musicFileName">No music added</div></div>
+    <button type="button" class="mini-action" id="addMusicBtn">＋ Add audio</button>
+    <button type="button" class="mini-action" id="removeMusicBtn">Remove</button>
+  </div>
+  <div class="field"><div class="field-label">Music volume <span id="musicVolumeLabel">30%</span></div><input class="range-input" id="musicVolume" type="range" min="0" max="100" value="30"></div>
+  <audio id="musicPreview" controls preload="metadata"></audio>
+</div>
+<div class="subtitle-inspector">
+  <div class="field-label">Subtitle design · live preview</div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Font family</div><select class="select" id="subtitleFont"><option value="Arial, sans-serif">Modern sans</option><option value="Inter, sans-serif">Inter</option><option value="Georgia, serif">Editorial serif</option><option value="Impact, sans-serif">Heavy / Impact</option><option value="Trebuchet MS, sans-serif">Rounded</option></select></div>
+    <div class="field"><div class="field-label">Font size <span id="subtitleSizeLabel">30 px</span></div><input class="range-input" id="subtitleSize" type="range" min="16" max="64" value="30"></div>
+  </div>
+  <div class="design-colors">
+    <label>Text <input id="subtitleColor" type="color" value="#ffffff"></label>
+    <label>Highlight <input id="highlightColor" type="color" value="#d5ff70"></label>
+    <label>Background <input id="subtitleBgColor" type="color" value="#080a10"></label>
+  </div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Background opacity <span id="subtitleBgOpacityLabel">0%</span></div><input class="range-input" id="subtitleBgOpacity" type="range" min="0" max="100" value="0"></div>
+    <div class="field"><div class="field-label">Outline <span id="subtitleOutlineLabel">3 px</span></div><input class="range-input" id="subtitleOutline" type="range" min="0" max="10" value="3"></div>
+  </div>
+  <div class="position-hint">Drag the subtitle directly in the preview. Use the lower-right corner to resize its block.</div>
+</div>
+<div class="project-shelf">
+  <div><div class="field-label">Local projects</div><div class="position-hint">Saved on this device in your browser storage.</div></div>
+  <select class="select" id="projectSelect"><option value="">No saved projects yet</option></select>
+  <button type="button" class="mini-action" id="loadSelectedProjectBtn">Open selected</button>
+  <button type="button" class="mini-action" id="importProjectBtn">Import project file</button>
 </div>
 <div class="two-col">
 <div class="field"><div class="field-label">Subtitle position · drag text on video</div><div class="position-hint">Grab the subtitles in the preview and move them anywhere.</div><button type="button" class="btn btn-secondary" id="resetSubtitlePosition" style="width:100%">↺ Reset position</button></div>
@@ -154,11 +245,11 @@ function setFile(file){
  const allowed=['video/mp4','video/quicktime','video/webm','video/x-m4v'];
  if(!allowed.includes(file.type)){showStatus('Please choose an MP4, MOV or WEBM video.','error');return}
  if(file.size>2*1024*1024*1024){showStatus('This video is larger than Gemini’s 2 GB per-file limit. Choose a smaller clip.','error');return}
- selectedFile=file;$('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);$('videoThumb').src=URL.createObjectURL(file);$('fileMeta').classList.add('show');$('dropzone').style.minHeight='150px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">✓</div><h3>Video ready</h3><p>Your clip is ready for subtitle transcription.</p><button class="btn btn-secondary" id="replaceBtn">Choose another</button>';$('replaceBtn').onclick=()=>$('videoInput').click();
+ selectedFile=file;if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=URL.createObjectURL(file);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();$('emptyState').style.display='none';$('results').classList.add('show');$('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);$('videoThumb').src=URL.createObjectURL(file);$('fileMeta').classList.add('show');$('dropzone').style.minHeight='150px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">✓</div><h3>Video ready</h3><p>Your clip is ready for subtitle transcription.</p><button class="btn btn-secondary" id="replaceBtn">Choose another</button>';$('replaceBtn').onclick=()=>$('videoInput').click();
 }
 $('chooseBtn').onclick=()=>$('videoInput').click();
 $('videoInput').addEventListener('change',e=>setFile(e.target.files[0]));
-$('removeFile').onclick=()=>{selectedFile=null;$('videoInput').value='';$('fileMeta').classList.remove('show');$('dropzone').style.minHeight='228px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button>';$('chooseBtn').onclick=()=>$('videoInput').click();clearStatus()};
+$('removeFile').onclick=()=>{selectedFile=null;if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null}$('previewVideo').pause();$('previewVideo').removeAttribute('src');$('previewVideo').load();$('videoInput').value='';$('fileMeta').classList.remove('show');$('dropzone').style.minHeight='228px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button>';$('chooseBtn').onclick=()=>$('videoInput').click();clearStatus()};
 const dz=$('dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
 function openSettings(){$('apiKeyInput').value=readKey();$('modalBackdrop').classList.add('show')}
 $('settingsBtn').onclick=openSettings;$('cancelSettings').onclick=()=>$('modalBackdrop').classList.remove('show');$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))$('modalBackdrop').classList.remove('show')});
@@ -196,7 +287,7 @@ async function generate(){
   if(!Array.isArray(parsed.segments))throw new Error('The AI did not return timestamped subtitle segments. Try again.');
   subtitleSegments=parsed.segments.filter(x=>Number.isFinite(Number(x.start))&&Number.isFinite(Number(x.end))&&Number(x.end)>Number(x.start)&&typeof x.text==='string'&&x.text.trim()).map(x=>({start:Math.max(0,Number(x.start)),end:Math.max(0,Number(x.end)),text:x.text.trim()})).sort((x,y)=>x.start-y.start);
   if(!subtitleSegments.length)throw new Error('No spoken words were detected in this video.');
-  if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=URL.createObjectURL(selectedFile);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();
+  if(!videoObjectUrl){videoObjectUrl=URL.createObjectURL(selectedFile);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();}
   $('emptyState').style.display='none';$('results').classList.add('show');$('resultCount').textContent=subtitleSegments.length+' subtitle lines';renderSubtitles();
   showStatus('Subtitles are ready. Play the preview, then export the video with subtitles burned in.','info');
  }catch(err){showStatus((err.message||'Something went wrong.')+' Check your API key, browser connection and Gemini quota.','error')}
@@ -205,7 +296,17 @@ async function generate(){
 function formatSrtTime(t){const ms=Math.max(0,Math.floor(t*1000));const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),f=Math.floor(ms%1000);return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')+','+String(f).padStart(3,'0')}
 function renderSubtitles(){
  const list=$('subtitleList');list.innerHTML='';
- subtitleSegments.forEach((seg,i)=>{const row=document.createElement('div');row.className='subtitle-row';const time=document.createElement('span');time.className='subtitle-time';time.textContent=formatSrtTime(seg.start)+' – '+formatSrtTime(seg.end);const words=document.createElement('span');words.className='subtitle-words';words.textContent=seg.text;row.append(time,words);row.onclick=()=>{$('previewVideo').currentTime=seg.start;$('previewVideo').play()};list.append(row)});
+ subtitleSegments.forEach((seg,i)=>{
+  const row=document.createElement('div');row.className='subtitle-row';row.dataset.index=i;
+  const start=document.createElement('input');start.className='subtitle-time-input';start.type='number';start.step='.01';start.min='0';start.value=Number(seg.start).toFixed(2);start.title='Start time in seconds';
+  const end=document.createElement('input');end.className='subtitle-time-input';end.type='number';end.step='.01';end.min='0';end.value=Number(seg.end).toFixed(2);end.title='End time in seconds';
+  const text=document.createElement('input');text.className='subtitle-text-input';text.type='text';text.value=seg.text;text.maxLength=500;text.title='Edit subtitle text';
+  [start,end,text].forEach(input=>input.addEventListener('focus',()=>pushHistory()));
+  const update=()=>{const s=Math.max(0,Number(start.value)||0),e=Math.max(s+.12,Number(end.value)||s+.12);seg.start=s;seg.end=e;seg.text=text.value.trim();renderSubtitles();buildTimeline();scheduleAutosave()};
+  start.addEventListener('change',update);end.addEventListener('change',update);text.addEventListener('change',update);
+  row.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;const v=$('previewVideo');v.currentTime=seg.start;updateSubtitleOverlay();updateTimelinePlayhead()});
+  row.append(start,end,text);list.append(row);
+ });
  updateSubtitleOverlay();
 }
 let lastOverlaySegment=-1,subtitlePosition={x:50,y:85};
@@ -220,7 +321,7 @@ function updateSubtitleOverlay(){
  const seg=subtitleSegments[idx],words=seg.text.trim().split(/\s+/),duration=Math.max(.08,seg.end-seg.start);
  const active=Math.min(words.length-1,Math.max(0,Math.floor((t-seg.start)/duration*words.length)));
  if(idx!==lastOverlaySegment){
-  o.replaceChildren();words.forEach((word,i)=>{const span=document.createElement('span');span.className='subtitle-word';span.textContent=word;span.style.setProperty('--word-index',i);if(style==='Editorial 2+1'&&i<2)span.classList.add('editorial-small');if(style==='Editorial 2+1'&&i===2)span.classList.add('editorial-big');o.append(span,document.createTextNode(i===words.length-1?'':' '))});
+  o.replaceChildren();words.forEach((word,i)=>{const span=document.createElement('span');span.className='subtitle-word';span.textContent=word;span.style.setProperty('--word-index',i);const bigIndex=Math.min(2,words.length-1);if(style==='Editorial 2+1'&&i!==bigIndex)span.classList.add('editorial-small');if(style==='Editorial 2+1'&&i===bigIndex)span.classList.add('editorial-big');o.append(span,document.createTextNode(i===words.length-1?'':' '))});
   o.classList.remove('entering');void o.offsetWidth;o.classList.add('entering');lastOverlaySegment=idx;
  }
  const spans=o.querySelectorAll('.subtitle-word');spans.forEach((span,i)=>{span.classList.toggle('active',highlight!=='none'&&i===active)});
@@ -234,7 +335,7 @@ const fmtTimeline=t=>{t=Math.max(0,Number(t)||0);return String(Math.floor(t/60))
 function videoDuration(){return $('previewVideo').duration||Math.max(10,...subtitleSegments.map(x=>x.end))}
 function timelineWidth(){return Math.max(timelineScroll.clientWidth,videoDuration()*timelineZoom+90)}
 function buildTimeline(){
- if(!timelineCanvas||!subtitleSegments.length)return;
+ if(!timelineCanvas)return;
  const duration=videoDuration(),width=timelineWidth();timelineBuiltDuration=duration;
  timelineCanvas.style.width=width+'px';timelineRuler.innerHTML='';timelineTrack.innerHTML='';
  const ticks=Math.ceil(duration/5);
@@ -246,7 +347,7 @@ function buildTimeline(){
  timelinePlayhead.style.left=(76+($('previewVideo').currentTime||0)*timelineZoom)+'px';updateTimelineReadout();
 }
 function updateTimelineReadout(){const v=$('previewVideo');$('timelineTimecode').textContent=fmtTimeline(v.currentTime)+' / '+fmtTimeline(videoDuration());}
-function updateTimelinePlayhead(){if(!subtitleSegments.length)return;const v=$('previewVideo');timelinePlayhead.style.left=(76+v.currentTime*timelineZoom)+'px';updateTimelineReadout();const x=v.currentTime*timelineZoom;if(x<timelineScroll.scrollLeft||x>timelineScroll.scrollLeft+timelineScroll.clientWidth-30)timelineScroll.scrollLeft=Math.max(0,x-80)}
+function updateTimelinePlayhead(){const v=$('previewVideo');timelinePlayhead.style.left=(76+v.currentTime*timelineZoom)+'px';updateTimelineReadout();const x=v.currentTime*timelineZoom;if(x<timelineScroll.scrollLeft||x>timelineScroll.scrollLeft+timelineScroll.clientWidth-30)timelineScroll.scrollLeft=Math.max(0,x-80)}
 function selectTimelineClip(i){selectedTimelineIndex=i;timelineTrack.querySelectorAll('.timeline-clip').forEach((el,n)=>el.classList.toggle('selected',n===i))}
 function seekTimeline(e){const rect=timelineCanvas.getBoundingClientRect(),x=e.clientX-rect.left-76,t=Math.max(0,Math.min(videoDuration(),x/timelineZoom));$('previewVideo').currentTime=t;updateSubtitleOverlay();updateTimelinePlayhead()}
 timelineRuler.addEventListener('pointerdown',e=>{seekTimeline(e);timelineRuler.setPointerCapture(e.pointerId);timelineRuler.onpointermove=ev=>seekTimeline(ev);timelineRuler.onpointerup=()=>{timelineRuler.onpointermove=null;timelineRuler.onpointerup=null}});
@@ -266,7 +367,7 @@ timelineTrack.addEventListener('pointermove',e=>{
  const clip=timelineTrack.querySelector('[data-index="'+d.index+'"]');clip.style.left=(seg.start*timelineZoom)+'px';clip.style.width=Math.max(12,(seg.end-seg.start)*timelineZoom)+'px';clip.title=fmtTimeline(seg.start)+' – '+fmtTimeline(seg.end)+' · '+seg.text;
  $('previewVideo').currentTime=Math.max(0,Math.min(videoDuration(),seg.start+.01));updateSubtitleOverlay();updateTimelinePlayhead();
 });
-const endTimelineDrag=()=>{if(!timelineDrag)return;timelineDrag=null;renderSubtitles()};
+const endTimelineDrag=()=>{if(!timelineDrag)return;timelineDrag=null;renderSubtitles();scheduleAutosave()};
 timelineTrack.addEventListener('pointerup',endTimelineDrag);timelineTrack.addEventListener('pointercancel',endTimelineDrag);
 $('timelineZoom').addEventListener('input',e=>{timelineZoom=Number(e.target.value);buildTimeline()});
 $('timelineZoomIn').onclick=()=>{$('timelineZoom').value=Math.min(120,Number($('timelineZoom').value)+12);timelineZoom=Number($('timelineZoom').value);buildTimeline()};
@@ -274,16 +375,24 @@ $('timelineZoomOut').onclick=()=>{$('timelineZoom').value=Math.max(24,Number($('
 $('timelinePlay').onclick=()=>$('previewVideo').play();$('timelinePause').onclick=()=>$('previewVideo').pause();
 $('previewVideo').addEventListener('timeupdate',updateTimelinePlayhead);
 $('previewVideo').addEventListener('loadedmetadata',()=>{if(subtitleSegments.length)buildTimeline()});
-window.addEventListener('resize',()=>{if(subtitleSegments.length)buildTimeline()});
+window.addEventListener('resize',()=>{if(subtitleSegments.length)buildTimeline()});function renderMediaTimelineTracks(){
+ const width=Math.max(timelineScroll.clientWidth,videoDuration()*timelineZoom+90)-88;
+ ['videoTrack','audioTrack'].forEach(id=>{const el=$(id);el.style.width=width+'px';el.innerHTML=''});
+ if(selectedFile&&$('previewVideo').duration){const clip=document.createElement('div');clip.className='track-media-clip track-video-clip';clip.style.width=Math.max(14,$('previewVideo').duration*timelineZoom)+'px';clip.textContent=selectedFile.name+' · '+fmtTimeline($('previewVideo').duration);$('videoTrack').append(clip)}
+ if(musicFile){const clip=document.createElement('div');clip.className='track-media-clip track-audio-clip';clip.style.width=Math.max(14,Math.min(videoDuration(),musicPreview.duration||videoDuration())*timelineZoom)+'px';clip.textContent=musicFile.name;$('audioTrack').append(clip)}
+}
+const buildTimelineBase=buildTimeline;
+buildTimeline=function(){buildTimelineBase();renderMediaTimelineTracks()};
+
 
 const styleSelect=$('style');
-document.querySelectorAll('.style-swatch').forEach(btn=>{btn.addEventListener('click',()=>{styleSelect.value=btn.dataset.style;document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x===btn));updateSubtitleOverlay()})});
+document.querySelectorAll('.style-swatch').forEach(btn=>{btn.addEventListener('click',()=>{styleSelect.value=btn.dataset.style;document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x===btn));styleSelect.dispatchEvent(new Event('change'));updateSubtitleOverlay()})});
 styleSelect.addEventListener('change',()=>{document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x.dataset.style===styleSelect.value));updateSubtitleOverlay()});
-let dragState=null;
+let dragState=null,resizeState=null;
 const overlayElement=$('subtitleOverlay'),previewWrap=document.querySelector('.video-preview-wrap');
-overlayElement.addEventListener('pointerdown',e=>{if(!subtitleSegments.length)return;e.preventDefault();overlayElement.setPointerCapture(e.pointerId);overlayElement.classList.add('dragging');dragState={x:e.clientX,y:e.clientY,originX:subtitlePosition.x,originY:subtitlePosition.y};});
-overlayElement.addEventListener('pointermove',e=>{if(!dragState)return;const rect=previewWrap.getBoundingClientRect();subtitlePosition.x=Math.max(5,Math.min(95,dragState.originX+(e.clientX-dragState.x)/rect.width*100));subtitlePosition.y=Math.max(8,Math.min(94,dragState.originY+(e.clientY-dragState.y)/rect.height*100));updateSubtitleOverlay()});
-const stopDrag=()=>{dragState=null;overlayElement.classList.remove('dragging')};
+overlayElement.addEventListener('pointerdown',e=>{if(!subtitleSegments.length)return;const r=overlayElement.getBoundingClientRect();if(e.clientX>r.right-24&&e.clientY>r.bottom-24){e.preventDefault();overlayElement.setPointerCapture(e.pointerId);resizeState={x:e.clientX,width:subtitleBoxWidth};return}e.preventDefault();overlayElement.setPointerCapture(e.pointerId);overlayElement.classList.add('dragging');dragState={x:e.clientX,y:e.clientY,originX:subtitlePosition.x,originY:subtitlePosition.y};});
+overlayElement.addEventListener('pointermove',e=>{if(resizeState){subtitleBoxWidth=Math.max(28,Math.min(96,resizeState.width+(e.clientX-resizeState.x)/previewWrap.getBoundingClientRect().width*100));overlayElement.style.width=subtitleBoxWidth+'%';return}if(!dragState)return;const rect=previewWrap.getBoundingClientRect();subtitlePosition.x=Math.max(5,Math.min(95,dragState.originX+(e.clientX-dragState.x)/rect.width*100));subtitlePosition.y=Math.max(8,Math.min(94,dragState.originY+(e.clientY-dragState.y)/rect.height*100));updateSubtitleOverlay()});
+const stopDrag=()=>{dragState=null;resizeState=null;overlayElement.classList.remove('dragging');scheduleAutosave()};
 overlayElement.addEventListener('pointerup',stopDrag);overlayElement.addEventListener('pointercancel',stopDrag);
 $('resetSubtitlePosition').addEventListener('click',()=>{subtitlePosition={x:50,y:85};updateSubtitleOverlay()});
 
@@ -293,7 +402,7 @@ $('downloadSrtBtn').onclick=()=>{const srt=subtitleSegments.map((x,i)=>(i+1)+'\n
 function downloadBlob(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
 function paintSubtitle(ctx,canvas,seg,t){
  const style=$('style').value,animation=$('subtitleAnimation').value,highlight=$('wordHighlight').value;
- const size=Math.max(22,Math.min(54,canvas.width*.05)),max=canvas.width*.88,words=seg.text.trim().split(/\s+/);
+ const previewWidth=Math.max(320,previewWrap.clientWidth||canvas.width),size=Math.max(16,Number($('subtitleSize').value)||30)*canvas.width/previewWidth,max=canvas.width*(subtitleBoxWidth/100),words=seg.text.trim().split(/\s+/);
  const duration=Math.max(.08,seg.end-seg.start),elapsed=Math.max(0,t-seg.start),progress=Math.min(1,elapsed/.38);
  const active=Math.min(words.length-1,Math.max(0,Math.floor(elapsed/duration*words.length)));
  let alpha=1,scale=1,offsetX=0,offsetY=0,blur=0;
@@ -303,20 +412,20 @@ function paintSubtitle(ctx,canvas,seg,t){
  else if(animation==='bounce'){alpha=progress;offsetY=(1-progress)*24-(progress<.65?Math.sin(progress/.65*Math.PI)*4:0)}
  else if(animation==='cinematic'){alpha=progress;scale=1.035-.035*progress;blur=(1-progress)*4;offsetY=(1-progress)*12}
  ctx.save();ctx.globalAlpha=alpha;ctx.translate(canvas.width*subtitlePosition.x/100+offsetX,canvas.height*(1-subtitlePosition.y/100)+offsetY);ctx.scale(scale,scale);ctx.filter=blur?'blur('+blur+'px)':'none';
- ctx.font=(style==='Elegant serif'?'italic 600 ':'900 ')+size+'px '+(style==='Elegant serif'?'Georgia,serif':'Arial,sans-serif');
+ ctx.font=(style==='Elegant serif'?'italic 600 ':'900 ')+size+'px '+$('subtitleFont').value;
  const lines=[];let line=[],lineWidth=0;
  words.forEach((word,i)=>{const w=ctx.measureText(word).width,space=ctx.measureText(' ').width;if(line.length&&lineWidth+space+w>max){lines.push(line);line=[];lineWidth=0}line.push({word,index:i,width:w});lineWidth+= (line.length>1?space:0)+w});if(line.length)lines.push(line);
  const shown=lines.slice(0,3),lh=size*1.3,startY=-(shown.length-1)*lh;
  ctx.textAlign='left';ctx.textBaseline='middle';ctx.lineJoin='round';
  shown.forEach((items,row)=>{const total=items.reduce((sum,x,i)=>sum+x.width+(i?ctx.measureText(' ').width:0),0);let x=-total/2,y=startY+row*lh;
-  if(style==='Minimal dark box'||style==='Compact pill'){const pad=style==='Compact pill'?26:18,h=lh*.96;ctx.fillStyle='rgba(8,10,16,.82)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-total/2-pad/2,y-h/2,total+pad,h,style==='Compact pill'?h/2:10);else ctx.rect(-total/2-pad/2,y-h/2,total+pad,h);ctx.fill()}
-  items.forEach((item,i)=>{const isActive=item.index===active&&highlight!=='none',w=item.width;const editorial=style==='Editorial 2+1';if(editorial){ctx.font=(item.index<2?'600 ':'1000 ')+(item.index<2?size*.52:size*1.65)+'px Arial,sans-serif'}
-   if(isActive&&highlight==='box'){ctx.fillStyle='#d5ff70';ctx.fillRect(x-3,y-size*.52,w+6,size*1.04)}
-   if(isActive&&highlight==='underline'){ctx.strokeStyle='#d5ff70';ctx.lineWidth=Math.max(2,size*.07);ctx.beginPath();ctx.moveTo(x,y+size*.55);ctx.lineTo(x+w,y+size*.55);ctx.stroke()}
+  if(style==='Minimal dark box'||style==='Compact pill'||Number($('subtitleBgOpacity').value)>0){const pad=style==='Compact pill'?26:18,h=lh*.96,bg=$('subtitleBgColor').value,op=Number($('subtitleBgOpacity').value)/100;ctx.fillStyle=op>0?'rgba('+parseInt(bg.slice(1,3),16)+','+parseInt(bg.slice(3,5),16)+','+parseInt(bg.slice(5,7),16)+','+op+')':'rgba(8,10,16,.82)';ctx.beginPath();if(ctx.roundRect)ctx.roundRect(-total/2-pad/2,y-h/2,total+pad,h,style==='Compact pill'?h/2:10);else ctx.rect(-total/2-pad/2,y-h/2,total+pad,h);ctx.fill()}
+  items.forEach((item,i)=>{const isActive=item.index===active&&highlight!=='none',w=item.width,bigIndex=Math.min(2,words.length-1),isBig=item.index===bigIndex;const editorial=style==='Editorial 2+1';if(editorial){ctx.font=(isBig?'1000 ':'600 ')+(isBig?size*1.65:size*.52)+'px '+$('subtitleFont').value}
+   if(isActive&&highlight==='box'){ctx.fillStyle=$('highlightColor').value;ctx.fillRect(x-3,y-size*.52,w+6,size*1.04)}
+   if(isActive&&highlight==='underline'){ctx.strokeStyle=$('highlightColor').value;ctx.lineWidth=Math.max(2,size*.07);ctx.beginPath();ctx.moveTo(x,y+size*.55);ctx.lineTo(x+w,y+size*.55);ctx.stroke()}
    if(style==='TikTok bold'){ctx.lineWidth=size*.12;ctx.strokeStyle='#22e6e0';ctx.strokeText(item.word,x-3,y-2);ctx.strokeStyle='#ff2d75';ctx.strokeText(item.word,x+3,y+2)}
    if(style==='Karaoke purple'||style==='Neon glow'){ctx.shadowColor=style==='Karaoke purple'?'#bd42ff':'#00f5d4';ctx.shadowBlur=size*.4}
-   if(!['Minimal dark box','Compact pill'].includes(style)){ctx.lineWidth=size*.16;ctx.strokeStyle='rgba(0,0,0,.92)';ctx.strokeText(item.word,x,y)}
-   ctx.fillStyle=isActive&&highlight!=='none'?'#d5ff70':style==='Creator yellow'?'#ffe34d':style==='Karaoke purple'?'#f4d5ff':style==='Neon glow'?'#d9fff9':style==='Gradient pop'?'#ffe17a':'#fff';
+   if(!['Minimal dark box','Compact pill'].includes(style)){ctx.lineWidth=size*(Number($('subtitleOutline').value)||0)/30;ctx.strokeStyle='rgba(0,0,0,.92)';ctx.strokeText(item.word,x,y)}
+   ctx.fillStyle=isActive&&highlight!=='none'?$('highlightColor').value:$('subtitleColor').value;
    if(animation==='typewriter'&&elapsed<duration*.45&&item.index/words.length>elapsed/(duration*.45))ctx.globalAlpha=0;
    ctx.fillText(item.word,x,y);ctx.globalAlpha=alpha;ctx.shadowBlur=0;x+=w+ctx.measureText(' ').width;
   });
@@ -347,26 +456,94 @@ async function exportSubtitledVideo(){
  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream||!video.captureStream){showStatus('Video export needs a recent Chrome or Edge browser. You can still download the SRT file.','error');return}
  const btn=$('renderBtn');btn.disabled=true;btn.textContent='Preparing export…';let recorder,stream,raf,audioCtx;
  try{
-  const canvas=document.createElement('canvas');canvas.width=video.videoWidth||1280;canvas.height=video.videoHeight||720;const ctx=canvas.getContext('2d');
+  const canvas=document.createElement('canvas'),ratio=$('aspectRatio').value;const dimensions=ratio==='9:16'?[1080,1920]:ratio==='16:9'?[1920,1080]:ratio==='1:1'?[1080,1080]:ratio==='4:5'?[1080,1350]:[video.videoWidth||1280,video.videoHeight||720];canvas.width=dimensions[0];canvas.height=dimensions[1];const ctx=canvas.getContext('2d');
   const canvasStream=canvas.captureStream(30),sourceStream=video.captureStream(),sourceAudio=sourceStream.getAudioTracks();
-  const kind=$('soundEffect').value,volume=Number($('soundVolume').value)/100*.32;let audioTracks=sourceAudio;
-  if(kind!=='off'&&volume>0&&window.AudioContext){audioCtx=new AudioContext();const destination=audioCtx.createMediaStreamDestination();if(sourceAudio.length){const source=audioCtx.createMediaStreamSource(new MediaStream(sourceAudio));source.connect(destination)}audioTracks=destination.stream.getAudioTracks();await audioCtx.resume()}
+  const kind=$('soundEffect').value,volume=Number($('soundVolume').value)/100*.32;let audioTracks=sourceAudio,destination=null;
+  if((sourceAudio.length||musicFile||kind!=='off')&&window.AudioContext){audioCtx=new AudioContext();destination=audioCtx.createMediaStreamDestination();if(sourceAudio.length){const source=audioCtx.createMediaStreamSource(new MediaStream(sourceAudio));source.connect(destination)}if(musicFile){if(!musicPreview.captureStream)throw new Error('This browser cannot mix an extra audio file into the export. Try current Chrome or Edge.');const musicStream=musicPreview.captureStream();if(musicStream.getAudioTracks().length){const musicSource=audioCtx.createMediaStreamSource(new MediaStream(musicStream.getAudioTracks()));const musicGain=audioCtx.createGain();musicGain.gain.value=Number($('musicVolume').value)/100;musicSource.connect(musicGain);musicGain.connect(destination)}}audioTracks=destination.stream.getAudioTracks();await audioCtx.resume()}
   stream=new MediaStream([...canvasStream.getVideoTracks(),...audioTracks]);
   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw new Error('This browser cannot encode a WebM file. Use Chrome or Edge.');
   const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(resolve=>recorder.onstop=resolve);
-  let lastIndex=-1;
-  const draw=()=>{if(video.paused||video.ended)return;ctx.drawImage(video,0,0,canvas.width,canvas.height);const t=video.currentTime,idx=subtitleSegments.findIndex(x=>t>=x.start&&t<=x.end);if(idx>=0){paintSubtitle(ctx,canvas,subtitleSegments[idx],t);if(idx!==lastIndex&&audioCtx&&kind!=='off')playCaptionEffect(kind,audioCtx,audioCtx.destination,volume);lastIndex=idx}else lastIndex=-1;raf=requestAnimationFrame(draw)};
-  video.pause();video.currentTime=0;await new Promise(resolve=>{if(video.readyState>=2)return resolve();video.onloadeddata=resolve});
+  let lastIndex=-1;if(musicFile){musicPreview.currentTime=0;musicPreview.volume=1;await musicPreview.play().catch(()=>{})}
+  const draw=()=>{if(video.paused||video.ended)return;ctx.filter='brightness('+(Number($('brightness').value)/100)+') contrast('+(Number($('contrast').value)/100)+') saturate('+(Number($('saturation').value)/100)+')';ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);const scale=Math.max(canvas.width/(video.videoWidth||canvas.width),canvas.height/(video.videoHeight||canvas.height)),dw=(video.videoWidth||canvas.width)*scale,dh=(video.videoHeight||canvas.height)*scale;ctx.drawImage(video,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);ctx.filter='none';const t=video.currentTime,idx=subtitleSegments.findIndex(x=>t>=x.start&&t<=x.end);if(idx>=0){paintSubtitle(ctx,canvas,subtitleSegments[idx],t);if(idx!==lastIndex&&audioCtx&&destination&&kind!=='off')playCaptionEffect(kind,audioCtx,destination,volume);lastIndex=idx}else lastIndex=-1;raf=requestAnimationFrame(draw)};
+  video.pause();const trimIn=Math.max(0,Number($('trimStart').value)||0),trimOut=Math.min(video.duration||trimEndValue(),Number($('trimEnd').value)||video.duration||trimEndValue());video.currentTime=trimIn;await new Promise(resolve=>{if(video.readyState>=2&&Math.abs(video.currentTime-trimIn)<.03)return resolve();video.onseeked=resolve});
   recorder.start(1000);await video.play();draw();showStatus(kind==='off'?'Rendering video with subtitles…':'Rendering subtitles and sound effects…','info');btn.textContent='Rendering…';
-  await new Promise(resolve=>video.addEventListener('ended',resolve,{once:true}));cancelAnimationFrame(raf);recorder.stop();await done;
+  await new Promise(resolve=>{const finish=()=>{if(video.currentTime>=trimOut-.025||video.ended){video.removeEventListener('timeupdate',finish);video.pause();resolve()}};video.addEventListener('timeupdate',finish);video.addEventListener('ended',finish,{once:true})});cancelAnimationFrame(raf);recorder.stop();await done;
   downloadBlob(new Blob(chunks,{type:mime}),'clipmuse-subtitled-video.webm',mime);showStatus('Done! Your subtitled video'+(kind==='off'?'':' with sound effects')+' has been exported.','info');
  }catch(err){if(recorder&&recorder.state!=='inactive')recorder.stop();showStatus((err.message||'Video export failed.')+' You can download the SRT file instead.','error')}
- finally{if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(x=>x.stop());if(audioCtx)audioCtx.close();btn.disabled=false;btn.textContent='↓ Export subtitled video'}
+ finally{if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(x=>x.stop());if(audioCtx)audioCtx.close();musicPreview.pause();btn.disabled=false;btn.textContent='↓ Export subtitled video'}
 }
 $('renderBtn').onclick=exportSubtitledVideo;
 
 async function copyText(text,btn){try{await navigator.clipboard.writeText(text);const old=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=old,1500)}catch{showStatus('Copy was blocked by your browser. Select the caption text and copy it manually.','error')}}
 $('generateBtn').onclick=generate;$('regenerateBtn').onclick=generate;
-if(!readKey())setTimeout(()=>{$('modalBackdrop').classList.add('show')},700);
+// The API key prompt is shown only when the user starts an AI transcription.
+
+/* CLIPMUSE STUDIO — editor foundation */
+let musicFile=null,undoStack=[],redoStack=[],activeProjectId=null,activeProjectName='',autosaveTimer=null,subtitleBoxWidth=90;
+const musicPreview=$('musicPreview');
+const trimEndValue=()=>Number.isFinite($('previewVideo').duration)?$('previewVideo').duration:videoDuration();
+function pushHistory(){if(!subtitleSegments.length)return;undoStack.push(JSON.stringify(subtitleSegments));if(undoStack.length>80)undoStack.shift();redoStack=[];updateHistoryButtons()}
+function updateHistoryButtons(){$('undoBtn').disabled=!undoStack.length;$('redoBtn').disabled=!redoStack.length}
+function restoreHistory(from,to){if(!from.length)return;to.push(JSON.stringify(subtitleSegments));subtitleSegments=JSON.parse(from.pop());selectedTimelineIndex=Math.min(selectedTimelineIndex,Math.max(0,subtitleSegments.length-1));renderSubtitles();buildTimeline();scheduleAutosave();updateHistoryButtons()}
+$('undoBtn').onclick=()=>restoreHistory(undoStack,redoStack);$('redoBtn').onclick=()=>restoreHistory(redoStack,undoStack);
+$('splitSubtitleBtn').onclick=()=>{const t=$('previewVideo').currentTime,idx=subtitleSegments.findIndex(x=>t>x.start+.08&&t<x.end-.08);if(idx<0){showStatus('Move the playhead inside a subtitle clip to split it.','info');return}const seg=subtitleSegments[idx],words=seg.text.trim().split(/\s+/),ratio=(t-seg.start)/(seg.end-seg.start),cut=Math.max(1,Math.min(words.length-1,Math.round(words.length*ratio)));if(words.length<2){showStatus('This subtitle needs at least two words to split.','info');return}pushHistory();subtitleSegments.splice(idx,1,{start:seg.start,end:t,text:words.slice(0,cut).join(' ')},{start:t,end:seg.end,text:words.slice(cut).join(' ')});selectedTimelineIndex=idx+1;renderSubtitles();buildTimeline();scheduleAutosave()};
+$('deleteSubtitleBtn').onclick=()=>{if(!subtitleSegments.length||selectedTimelineIndex<0||selectedTimelineIndex>=subtitleSegments.length){showStatus('Select a subtitle clip on the timeline first.','info');return}pushHistory();subtitleSegments.splice(selectedTimelineIndex,1);selectedTimelineIndex=Math.max(0,Math.min(selectedTimelineIndex,subtitleSegments.length-1));renderSubtitles();buildTimeline();scheduleAutosave()};
+timelineTrack.addEventListener('pointerdown',e=>{if(e.target.closest('.timeline-clip'))pushHistory()});
+window.addEventListener('keydown',e=>{const tag=(document.activeElement&&document.activeElement.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tag)||document.activeElement?.isContentEditable)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?$('redoBtn').click():$('undoBtn').click();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('redoBtn').click();return}if(e.code==='Space'){e.preventDefault();const v=$('previewVideo');v.paused?v.play():v.pause()}if(e.key.toLowerCase()==='s')$('splitSubtitleBtn').click();if(e.key==='Delete'||e.key==='Backspace')$('deleteSubtitleBtn').click()});
+
+// Style inspector: preview and canvas export share the same user controls.
+function hexRgba(hex,opacity){const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return 'rgba('+r+','+g+','+b+','+opacity+')'}
+const updateSubtitleOverlayBase=updateSubtitleOverlay;
+updateSubtitleOverlay=function(){updateSubtitleOverlayBase();const o=$('subtitleOverlay');if(!o)return;o.style.width=subtitleBoxWidth+'%';o.style.fontSize=$('subtitleSize').value+'px';o.style.fontFamily=$('subtitleFont').value;o.style.color=$('subtitleColor').value;o.style.setProperty('--subtitle-highlight',$('highlightColor').value);const opacity=Number($('subtitleBgOpacity').value)/100;if(opacity>0)o.style.background=hexRgba($('subtitleBgColor').value,opacity);$('subtitleSizeLabel').textContent=$('subtitleSize').value+' px';$('subtitleBgOpacityLabel').textContent=$('subtitleBgOpacity').value+'%';$('subtitleOutlineLabel').textContent=$('subtitleOutline').value+' px'};
+['subtitleFont','subtitleSize','subtitleColor','highlightColor','subtitleBgColor','subtitleBgOpacity','subtitleOutline'].forEach(id=>$(id).addEventListener('input',()=>{updateSubtitleOverlay();scheduleAutosave()}));
+$('style').addEventListener('change',()=>{updateSubtitleOverlay();scheduleAutosave()});
+
+// Canvas aspect, playback rate and non-destructive source trim.
+function syncTrimInputs(){const v=$('previewVideo');if(!Number.isFinite(v.duration)||!v.duration)return;$('trimStart').value=Number($('trimStart').value||0).toFixed(2);if(!$('trimEnd').value||Number($('trimEnd').value)>v.duration)$('trimEnd').value=v.duration.toFixed(2)}
+$('previewVideo').addEventListener('loadedmetadata',()=>{syncTrimInputs();buildTimeline()});
+$('trimStart').addEventListener('change',()=>{const v=$('previewVideo'),end=Number($('trimEnd').value)||trimEndValue();$('trimStart').value=Math.max(0,Math.min(end-.1,Number($('trimStart').value)||0)).toFixed(2);if(v.currentTime<Number($('trimStart').value))v.currentTime=Number($('trimStart').value);scheduleAutosave()});
+$('trimEnd').addEventListener('change',()=>{const v=$('previewVideo'),start=Number($('trimStart').value)||0;$('trimEnd').value=Math.max(start+.1,Math.min(v.duration||trimEndValue(),Number($('trimEnd').value)||trimEndValue())).toFixed(2);if(v.currentTime>Number($('trimEnd').value))v.currentTime=Number($('trimEnd').value);scheduleAutosave()});
+$('previewVideo').addEventListener('play',()=>{const v=$('previewVideo'),start=Number($('trimStart').value)||0,end=Number($('trimEnd').value)||trimEndValue();if(v.currentTime<start||v.currentTime>=end)v.currentTime=start});
+$('previewVideo').addEventListener('timeupdate',()=>{const v=$('previewVideo'),end=Number($('trimEnd').value)||trimEndValue();if(!v.paused&&v.currentTime>=end-.025){v.pause();v.currentTime=Number($('trimStart').value)||0}});
+$('aspectRatio').addEventListener('change',()=>{const wrap=previewWrap,choice=$('aspectRatio').value;wrap.style.aspectRatio=choice==='source'?'auto':choice.replace(':',' / ');if(choice==='9:16'||choice==='4:5'){wrap.style.maxWidth='min(100%, 430px)';wrap.style.marginLeft='auto';wrap.style.marginRight='auto'}else{wrap.style.maxWidth='100%';wrap.style.marginLeft='auto';wrap.style.marginRight='auto'}scheduleAutosave()});
+$('playbackSpeed').addEventListener('change',()=>$('previewVideo').playbackRate=Number($('playbackSpeed').value)||1);
+
+// Optional music file lane; the export audio stream combines source audio, music and cue sounds.
+$('addMusicBtn').onclick=()=>$('musicInput').click();
+$('musicInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('audio/')){showStatus('Choose a supported audio file.','error');return}musicFile=f;musicPreview.src=URL.createObjectURL(f);$('musicFileName').textContent=f.name;musicPreview.style.display='block';renderMediaTimelineTracks();scheduleAutosave()});
+$('removeMusicBtn').onclick=()=>{musicFile=null;musicPreview.pause();musicPreview.removeAttribute('src');musicPreview.load();$('musicFileName').textContent='No music added';$('musicInput').value='';renderMediaTimelineTracks();scheduleAutosave()};
+$('musicVolume').addEventListener('input',()=>{$('musicVolumeLabel').textContent=$('musicVolume').value+'%';musicPreview.volume=Number($('musicVolume').value)/100;scheduleAutosave()});
+function applyVideoGrade(){$('previewVideo').style.filter='brightness('+($('brightness').value/100)+') contrast('+($('contrast').value/100)+') saturate('+($('saturation').value/100)+')'}
+['brightness','contrast','saturation'].forEach(id=>$(id).addEventListener('input',()=>{const value=$(id).value;applyVideoGrade();$(id+'Label').textContent=value+'%';scheduleAutosave()}));
+
+// Import SRT or WebVTT while preserving actual cue times.
+function parseCaptionFile(raw){const normalized=raw.replace(/\r/g,'').replace(/^WEBVTT[^\n]*\n/i,'').trim(),blocks=normalized.split(/\n\s*\n/),out=[];for(const block of blocks){const lines=block.split('\n').filter(Boolean),timeLine=lines.find(x=>x.includes('-->'));if(!timeLine)continue;const m=timeLine.match(/(\d{1,2}:)?\d{2}:\d{2}[,.]\d{1,3}\s*-->\s*(\d{1,2}:)?\d{2}:\d{2}[,.]\d{1,3}/);if(!m)continue;const parts=m[0].split('-->').map(x=>x.trim()),toSec=s=>{const p=s.replace(',','.').split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]},text=lines.slice(lines.indexOf(timeLine)+1).join(' ').replace(/<[^>]*>/g,'').trim(),start=toSec(parts[0]),end=toSec(parts[1]);if(text&&end>start)out.push({start,end,text})}return out}
+$('importSrtBtn').onclick=()=>$('srtFileInput').click();
+$('srtFileInput').addEventListener('change',async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const parsed=parseCaptionFile(await file.text());if(!parsed.length)throw new Error('No valid timed captions were found in that file.');pushHistory();subtitleSegments=parsed;selectedTimelineIndex=0;$('emptyState').style.display='none';$('results').classList.add('show');$('resultCount').textContent=parsed.length+' subtitle lines';renderSubtitles();buildTimeline();showStatus('Imported '+parsed.length+' subtitle cues. You can edit words and timing below the timeline.','info');scheduleAutosave()}catch(err){showStatus(err.message||'Could not import subtitle file.','error')}finally{$('srtFileInput').value=''}});
+$('downloadSrtBtn').onclick=()=>{const srt=subtitleSegments.map((x,i)=>(i+1)+'\n'+formatSrtTime(x.start)+' --> '+formatSrtTime(x.end)+'\n'+x.text).join('\n\n');downloadBlob(srt,'clipmuse-subtitles.srt','text/plain;charset=utf-8')};
+$('exportVttBtn').onclick=()=>{const stamp=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=(t%60).toFixed(3).padStart(6,'0');return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+s},vtt='WEBVTT\n\n'+subtitleSegments.map(x=>stamp(x.start)+' --> '+stamp(x.end)+'\n'+x.text).join('\n\n');downloadBlob(vtt,'clipmuse-subtitles.vtt','text/vtt;charset=utf-8')};
+
+// Local-first project storage. Video/audio blobs are retained only in this browser's IndexedDB.
+const DB_NAME='clipmuse-studio-db',DB_STORE='projects';
+function openProjectDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(DB_STORE))req.result.createObjectStore(DB_STORE,{keyPath:'id'})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function projectDbAction(mode,value){const db=await openProjectDb();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,mode==='get'||mode==='all'?'readonly':'readwrite'),store=tx.objectStore(DB_STORE);let req,result=null;if(mode==='put')req=store.put(value);else if(mode==='get')req=store.get(value);else if(mode==='all')req=store.getAll();else if(mode==='delete')req=store.delete(value);if(req){req.onsuccess=()=>{result=req.result};req.onerror=()=>{db.close();reject(req.error)}}tx.oncomplete=()=>{db.close();resolve(result)};tx.onerror=()=>{db.close();reject(tx.error)};tx.onabort=()=>{db.close();reject(tx.error||new Error('Project storage transaction aborted'))}})}
+function currentProjectData(name){return{id:activeProjectId||String(Date.now()),name:name||activeProjectName||'Untitled project',updatedAt:new Date().toISOString(),videoName:selectedFile?.name||'',videoBlob:selectedFile||null,subtitleBoxWidth,musicName:musicFile?.name||'',musicBlob:musicFile||null,subtitles:subtitleSegments,subtitlePosition,settings:{style:$('style').value,animation:$('subtitleAnimation').value,highlight:$('wordHighlight').value,language:$('language').value,font:$('subtitleFont').value,size:$('subtitleSize').value,color:$('subtitleColor').value,highlightColor:$('highlightColor').value,bg:$('subtitleBgColor').value,bgOpacity:$('subtitleBgOpacity').value,outline:$('subtitleOutline').value,aspect:$('aspectRatio').value,trimStart:$('trimStart').value,trimEnd:$('trimEnd').value,musicVolume:$('musicVolume').value,brightness:$('brightness').value,contrast:$('contrast').value,saturation:$('saturation').value}}}
+async function refreshProjectList(){try{const items=(await projectDbAction('all')).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)),sel=$('projectSelect');sel.innerHTML='';if(!items.length){const o=document.createElement('option');o.value='';o.textContent='No saved projects yet';sel.append(o);return}items.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name+' · '+new Date(p.updatedAt).toLocaleString();sel.append(o)})}catch(err){showStatus('Browser project storage is unavailable: '+err.message,'error')}}
+async function saveProject(auto=false){try{const name=auto?(activeProjectName||'Untitled project'):(prompt('Name this project',activeProjectName||'Untitled project')||'').trim();if(!name)return;const data=currentProjectData(name);if(activeProjectId)data.id=activeProjectId;await projectDbAction('put',data);activeProjectId=data.id;activeProjectName=name;await refreshProjectList();$('projectSelect').value=activeProjectId;if(!auto)showStatus('Project saved locally on this device.','info')}catch(err){showStatus('Could not save project locally: '+err.message,'error')}}
+function scheduleAutosave(){if(!activeProjectId)return;clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>saveProject(true),1400)}
+async function loadProjectById(id){if(!id)return;try{const p=await projectDbAction('get',id);if(!p)throw new Error('Saved project not found.');activeProjectId=p.id;activeProjectName=p.name||'Untitled project';subtitleSegments=p.subtitles||[];subtitlePosition=p.subtitlePosition||{x:50,y:85};subtitleBoxWidth=p.subtitleBoxWidth||90;const s=p.settings||{};[['style',s.style],['subtitleAnimation',s.animation],['wordHighlight',s.highlight],['language',s.language],['subtitleFont',s.font],['subtitleSize',s.size],['subtitleColor',s.color],['highlightColor',s.highlightColor],['subtitleBgColor',s.bg],['subtitleBgOpacity',s.bgOpacity],['subtitleOutline',s.outline],['aspectRatio',s.aspect],['trimStart',s.trimStart],['trimEnd',s.trimEnd],['musicVolume',s.musicVolume],['brightness',s.brightness],['contrast',s.contrast],['saturation',s.saturation]].forEach(([id,v])=>{if(v!==undefined&&v!==null)$(id).value=v});if(p.videoBlob){selectedFile=new File([p.videoBlob],p.videoName||'project-video.mp4',{type:p.videoBlob.type||'video/mp4'});if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=URL.createObjectURL(selectedFile);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();$('fileName').textContent=selectedFile.name;$('fileSize').textContent=formatSize(selectedFile.size);$('fileMeta').classList.add('show')}if(p.musicBlob){musicFile=new File([p.musicBlob],p.musicName||'project-audio.mp3',{type:p.musicBlob.type||'audio/mpeg'});musicPreview.src=URL.createObjectURL(musicFile);$('musicFileName').textContent=musicFile.name;musicPreview.style.display='block'}else{musicFile=null;musicPreview.removeAttribute('src');musicPreview.load();$('musicFileName').textContent='No music added'}$('emptyState').style.display='none';$('results').classList.add('show');renderSubtitles();buildTimeline();updateSubtitleOverlay();$('aspectRatio').dispatchEvent(new Event('change'));applyVideoGrade();$('musicVolumeLabel').textContent=$('musicVolume').value+'%';showStatus('Opened project from this device. Media is stored locally in this browser.','info')}catch(err){showStatus('Could not open project: '+err.message,'error')}}
+$('saveProjectBtn').onclick=()=>saveProject(false);
+$('loadProjectBtn').onclick=async()=>{await refreshProjectList();if($('projectSelect').value)loadProjectById($('projectSelect').value);else showStatus('No local projects are saved yet.','info')};
+$('loadSelectedProjectBtn').onclick=()=>loadProjectById($('projectSelect').value);
+$('exportProjectBtn').onclick=()=>{const p=currentProjectData();delete p.videoBlob;delete p.musicBlob;p.portableNote='This project file contains subtitle data and settings, not the original media. Re-select the media after importing.';downloadBlob(JSON.stringify(p,null,2),'clipmuse-project.cproj','application/json')};
+$('importProjectBtn').onclick=()=>$('projectFileInput').click();
+$('projectFileInput').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;try{const p=JSON.parse(await f.text());if(!Array.isArray(p.subtitles))throw new Error('That file is not a ClipMuse project.');activeProjectId=null;activeProjectName=p.name||'Imported project';subtitleSegments=p.subtitles;subtitlePosition=p.subtitlePosition||{x:50,y:85};subtitleBoxWidth=p.subtitleBoxWidth||90;const s=p.settings||{};[['style',s.style],['subtitleAnimation',s.animation],['wordHighlight',s.highlight],['language',s.language],['subtitleFont',s.font],['subtitleSize',s.size],['subtitleColor',s.color],['highlightColor',s.highlightColor],['subtitleBgColor',s.bg],['subtitleBgOpacity',s.bgOpacity],['subtitleOutline',s.outline],['aspectRatio',s.aspect],['trimStart',s.trimStart],['trimEnd',s.trimEnd],['musicVolume',s.musicVolume],['brightness',s.brightness],['contrast',s.contrast],['saturation',s.saturation]].forEach(([id,v])=>{if(v!==undefined&&v!==null)$(id).value=v});$('emptyState').style.display='none';$('results').classList.add('show');renderSubtitles();buildTimeline();updateSubtitleOverlay();$('aspectRatio').dispatchEvent(new Event('change'));applyVideoGrade();showStatus('Project settings imported. Re-select the source video to preview and render it.','info')}catch(err){showStatus('Could not import project file: '+err.message,'error')}finally{$('projectFileInput').value=''}});
+$('musicPreview').style.display='none';$('musicVolumeLabel').textContent=$('musicVolume').value+'%';$('brightnessLabel').textContent=$('brightness').value+'%';$('contrastLabel').textContent=$('contrast').value+'%';$('saturationLabel').textContent=$('saturation').value+'%';
+const setFileBase=setFile;setFile=function(file){setFileBase(file);if(selectedFile&&!activeProjectId){activeProjectId=String(Date.now());activeProjectName=selectedFile.name.replace(/\.[^.]+$/,'')||'Untitled project'}if(selectedFile)scheduleAutosave()};
+const renderSubtitlesBase=renderSubtitles;renderSubtitles=function(){renderSubtitlesBase();scheduleAutosave()};
+const presetTextColors={'Creator yellow':'#ffe34d','Karaoke purple':'#f4d5ff','Neon glow':'#d9fff9','Gradient pop':'#ffe17a','Elegant serif':'#f4efe8'};
+$('style').addEventListener('change',()=>{if(presetTextColors[$('style').value])$('subtitleColor').value=presetTextColors[$('style').value];else if(['Classic white','Minimal dark box','TikTok bold','Compact pill','Clean underline','Editorial 2+1'].includes($('style').value))$('subtitleColor').value='#ffffff';updateSubtitleOverlay();scheduleAutosave()});
+refreshProjectList();updateHistoryButtons();
+
 </script>
 </body></html>
