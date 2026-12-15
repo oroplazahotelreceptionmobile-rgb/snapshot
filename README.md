@@ -12,7 +12,7 @@ For AI transcription, add your own Gemini API key from [Google AI Studio](https:
 
 - Import MP4, MOV and WebM video files by file picker or drag and drop.
 - Real speech transcription with timestamped subtitle segments through the Gemini API. Language options include English, Egyptian Arabic, Modern Standard Arabic, Italian, Spanish and French.
-- Subtitle style gallery, animated entrances, word-by-word highlighting and the **Editorial 2+1** composition.
+- Subtitle style gallery, animated entrances, proportional word-by-word highlighting and the **Editorial 2+1** composition. Word emphasis is currently estimated evenly across each cue; true word-level timestamps are future work.
 - Freely drag subtitle blocks over the preview, resize the block, and adjust font, size, text/highlight/background colors, background opacity and outline.
 - Edit every subtitle's text and start/end time directly in the cue list.
 - Subtitle timeline with scrubbing, clip movement, edge trimming, splitting at the playhead, deletion, zoom, undo and redo.
@@ -33,7 +33,7 @@ For transcription, the selected video is sent directly to Google's Gemini Files 
 This is an editor foundation, not yet a full Premiere / CapCut replacement.
 
 - Gemini transcription requires a user-supplied API key and is subject to Google's current quota and terms. It is not an unlimited or guaranteed-free hosted AI service.
-- Video export currently uses browser MediaRecorder and outputs WebM. MP4 encoding, selectable export codec/bitrate, 4K and guaranteed 60 FPS are not implemented.
+- Video export currently uses browser MediaRecorder and outputs WebM. MP4 encoding, selectable export codec/bitrate, 4K and guaranteed 60 FPS are not implemented. Background-audio mixing depends on browser media-capture support.
 - The timeline currently provides a single source-video lane, a single optional audio lane and editable subtitle cues. Multi-clip video assembly, multiple independent audio tracks, transitions and keyframed effects remain future work.
 - Audio processing is limited to source audio plus one optional music file and generated cue sounds. Dedicated noise reduction, voice isolation and waveform editing are not implemented.
 - AI scene detection, silence removal, speech-based cutting, background removal and automatic reframing are not implemented.
