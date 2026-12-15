@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101114"><meta name="description" content="Turn any video into scroll-stopping social captions with AI.">
-<title>ClipMuse — AI video caption studio</title>
+<meta name="theme-color" content="#101114"><meta name="description" content="A local-first browser video editor with AI subtitles, editable timeline, animated caption styles and export tools.">
+<title>ClipMuse Studio — Browser Video Editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -79,11 +79,55 @@
 .timeline-empty{padding:14px;color:#9299a6;font-size:11px}
 @media(max-width:600px){.timeline-topbar{align-items:flex-start;flex-direction:column}.timeline-tools{width:100%;justify-content:flex-end}.timeline-hint{display:none}}
 
+
+/* Editor-first workspace */
+.shell{max-width:1680px;padding:16px 22px 30px}.topbar{margin-bottom:12px}.hero{display:none}
+.workspace{grid-template-columns:minmax(290px,350px) minmax(0,1fr);gap:14px;align-items:start}
+.panel{border-radius:13px;padding:17px}.output-panel{min-height:0}.dropzone{min-height:150px}
+.output-panel .video-preview-wrap{margin:6px auto 12px;max-width:100%;max-height:590px;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9}
+.video-preview-wrap video{width:100%;height:100%;max-height:590px;object-fit:contain}
+.project-actions{display:flex;align-items:center;gap:7px}.mini-btn{padding:8px 10px;font-size:10px}.free-pill{white-space:nowrap}
+.timeline-editor{margin-top:12px}.timeline-canvas{min-height:222px}
+.timeline-track-label{position:absolute;left:0;width:76px;height:46px;display:flex;align-items:center;padding-left:10px}
+.timeline-track-label.video-label{top:36px}.timeline-track-label.subtitle-label{top:96px}.timeline-track-label.audio-label{top:156px}
+.timeline-track{position:absolute;left:76px;top:36px;height:46px;margin:0;border-radius:6px}
+.timeline-track#timelineTrack{top:96px;height:46px}.timeline-track.audio-track{top:156px;height:46px}
+.timeline-clip{top:4px;height:36px}.timeline-playhead{z-index:8}
+.media-track{background:#1b2028}
+.track-media-clip{position:absolute;top:4px;height:36px;left:0;border-radius:6px;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;font-weight:700}
+.track-video-clip{background:linear-gradient(110deg,#294b5d,#1e3545);border:1px solid #497a91;color:#d8f4ff}
+.track-audio-clip{background:linear-gradient(110deg,#57406f,#30263e);border:1px solid #8863a7;color:#f1dfff}
+.editor-actionbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0;padding:9px 0;border-top:1px solid #2a2e37;border-bottom:1px solid #2a2e37}
+.editor-action-group{display:flex;gap:6px;flex-wrap:wrap}
+.mini-action{border:1px solid #3a414d;background:#232832;color:#e6eaf0;border-radius:7px;padding:8px 10px;font-size:10px;font-weight:700}
+.mini-action:hover{border-color:var(--lime);color:var(--lime)}.danger-action:hover{border-color:#df7880;color:#ff9ba2}
+.editor-settings-block,.subtitle-inspector,.project-shelf{background:#14171d;border:1px solid #2c313b;border-radius:10px;padding:12px;margin:12px 0}
+.editor-settings-block .field,.subtitle-inspector .field{margin-top:10px}
+.audio-editor-row{display:flex;align-items:center;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid #2c313b}
+.audio-editor-row>div{min-width:0;flex:1}.audio-file-name{font-size:10px;color:#9ca5b3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#musicPreview{width:100%;height:30px;margin-top:8px;accent-color:var(--lime)}
+.design-colors{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.design-colors label{display:flex;align-items:center;gap:6px;flex:1;min-width:84px;color:#c5cad3;font-size:10px}
+.design-colors input{width:30px;height:27px;border:1px solid #444b56;border-radius:5px;background:#20232a;padding:2px}
+.subtitle-inspector .range-input{min-height:32px}
+.project-shelf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:7px}
+.project-shelf>div{grid-column:1/-1}.project-shelf select{grid-column:1/2}
+.subtitle-overlay{resize:both;overflow:auto;min-width:80px;max-width:96%;max-height:88%;z-index:3;padding:4px}
+.subtitle-overlay .subtitle-word.active{color:var(--subtitle-highlight,#d5ff70)!important}
+.subtitle-list{max-height:220px}.subtitle-row{align-items:center;gap:8px}
+.subtitle-row .subtitle-time-input{width:80px;flex:0 0 80px;background:#171a20;border:1px solid #353b46;color:#d7e1ee;border-radius:6px;padding:7px 5px;font:10px ui-monospace,monospace}
+.subtitle-row .subtitle-text-input{min-width:0;flex:1;background:#171a20;border:1px solid #353b46;color:#edf0f5;border-radius:6px;padding:7px 8px;font-size:11px}
+.subtitle-row input:focus{outline:1px solid var(--lime);border-color:var(--lime)}
+.footer{margin-top:14px}
+@media(max-width:1050px){.workspace{grid-template-columns:1fr}.output-panel{order:1}.workspace>.panel:first-child{order:2}}
+@media(max-width:650px){.shell{padding:10px 9px 24px}.panel{padding:12px}.topbar{align-items:flex-start}.project-actions{gap:4px;flex-wrap:wrap;justify-content:flex-end}.mini-btn{padding:7px 8px}.editor-actionbar{flex-direction:column}.project-shelf{grid-template-columns:1fr 1fr}.project-shelf>div{grid-column:1/-1}.project-shelf select{grid-column:1/-1}.audio-editor-row{flex-wrap:wrap}}
+
 </style>
 </head>
 <body>
 <div class="shell">
-<header class="topbar"><div class="brand"><div class="brand-mark">✳</div><span>clip<em>muse</em></span></div><div class="top-right"><span>Made for creators</span><span class="free-pill">FREE TO START</span><button class="settings" id="settingsBtn">API settings</button></div></header>
+<header class="topbar"><div class="brand"><div class="brand-mark">✳</div><span>clip<em>muse</em></span></div><div class="top-right"><span>Made for creators</span><span class="free-pill">FREE · NO WATERMARK</span><div class="project-actions"><button class="btn btn-secondary mini-btn" id="saveProjectBtn">Save</button><button class="btn btn-secondary mini-btn" id="loadProjectBtn">Open</button><button class="btn btn-secondary mini-btn" id="exportProjectBtn">Export</button><button class="settings" id="settingsBtn">API settings</button></div></div></header>
+<input type="file" id="srtFileInput" accept=".srt,.vtt,text/plain,text/vtt" hidden><input type="file" id="projectFileInput" accept=".json,.cproj,application/json" hidden><input type="file" id="musicInput" accept="audio/*" hidden>
 <section class="hero"><div class="eyebrow"><span class="spark">✦</span> YOUR VIDEO, WITH WORDS</div><h1>Put every word<br><span>on screen.</span></h1><p>Upload a video. Transcribe the spoken words, synchronize each subtitle, and export a new video with subtitles burned into the footage.</p></section>
 <main class="workspace">
 <section class="panel">
@@ -130,7 +174,52 @@
 <div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="timeline-editor" id="timelineEditor">
  <div class="timeline-topbar"><div><div class="timeline-heading">Timeline</div><div class="timeline-subheading">Edit subtitle timing like a video editor</div></div><div class="timeline-tools"><button type="button" id="timelineZoomOut" aria-label="Zoom out">−</button><input class="timeline-zoom" id="timelineZoom" type="range" min="24" max="120" value="54" step="6" aria-label="Timeline zoom"><button type="button" id="timelineZoomIn" aria-label="Zoom in">+</button></div></div>
  <div class="timeline-transport"><button type="button" id="timelinePlay">▶ Play</button><button type="button" id="timelinePause">Ⅱ Pause</button><span class="timeline-timecode" id="timelineTimecode">00:00.0 / 00:00.0</span><span class="timeline-hint">Drag clips to move · drag edges to trim · click ruler to seek</span></div>
- <div class="timeline-scroll" id="timelineScroll"><div class="timeline-canvas" id="timelineCanvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="timeline-track-label">SUBTITLES</div><div class="timeline-track" id="timelineTrack"></div><div class="timeline-playhead" id="timelinePlayhead"></div></div></div>
+ <div class="timeline-scroll" id="timelineScroll"><div class="timeline-canvas" id="timelineCanvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="timeline-track-label video-label">VIDEO</div><div class="timeline-track media-track" id="videoTrack"></div><div class="timeline-track-label subtitle-label">SUBTITLES</div><div class="timeline-track" id="timelineTrack"></div><div class="timeline-track-label audio-label">AUDIO</div><div class="timeline-track media-track audio-track" id="audioTrack"></div><div class="timeline-playhead" id="timelinePlayhead"></div></div></div>
+</div>
+<div class="editor-actionbar">
+  <div class="editor-action-group"><button type="button" id="undoBtn" class="mini-action" title="Undo · Ctrl+Z">↶ Undo</button><button type="button" id="redoBtn" class="mini-action" title="Redo · Ctrl+Shift+Z">↷ Redo</button><button type="button" id="splitSubtitleBtn" class="mini-action" title="Split subtitle at playhead · S">Split at playhead</button><button type="button" id="deleteSubtitleBtn" class="mini-action danger-action" title="Delete selected subtitle · Delete">Delete clip</button></div>
+  <div class="editor-action-group"><button type="button" id="importSrtBtn" class="mini-action">Import SRT / VTT</button><button type="button" id="exportVttBtn" class="mini-action">Export VTT</button></div>
+</div>
+<div class="editor-settings-block">
+  <div class="field-label">Project canvas</div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Aspect ratio</div><select class="select" id="aspectRatio"><option value="source">Original video</option><option value="9:16">9:16 · Shorts / Reels</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Portrait post</option></select></div>
+    <div class="field"><div class="field-label">Preview speed</div><select class="select" id="playbackSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></div>
+  </div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Video in · seconds</div><input class="text-input" id="trimStart" type="number" min="0" step="0.01" value="0"></div>
+    <div class="field"><div class="field-label">Video out · seconds</div><input class="text-input" id="trimEnd" type="number" min="0" step="0.01" placeholder="Video end"></div>
+  </div>
+  <div class="audio-editor-row">
+    <div><div class="field-label">Background audio</div><div class="audio-file-name" id="musicFileName">No music added</div></div>
+    <button type="button" class="mini-action" id="addMusicBtn">＋ Add audio</button>
+    <button type="button" class="mini-action" id="removeMusicBtn">Remove</button>
+  </div>
+  <div class="field"><div class="field-label">Music volume <span id="musicVolumeLabel">30%</span></div><input class="range-input" id="musicVolume" type="range" min="0" max="100" value="30"></div>
+  <audio id="musicPreview" controls preload="metadata"></audio>
+</div>
+<div class="subtitle-inspector">
+  <div class="field-label">Subtitle design · live preview</div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Font family</div><select class="select" id="subtitleFont"><option value="Arial, sans-serif">Modern sans</option><option value="Inter, sans-serif">Inter</option><option value="Georgia, serif">Editorial serif</option><option value="Impact, sans-serif">Heavy / Impact</option><option value="Trebuchet MS, sans-serif">Rounded</option></select></div>
+    <div class="field"><div class="field-label">Font size <span id="subtitleSizeLabel">30 px</span></div><input class="range-input" id="subtitleSize" type="range" min="16" max="64" value="30"></div>
+  </div>
+  <div class="design-colors">
+    <label>Text <input id="subtitleColor" type="color" value="#ffffff"></label>
+    <label>Highlight <input id="highlightColor" type="color" value="#d5ff70"></label>
+    <label>Background <input id="subtitleBgColor" type="color" value="#080a10"></label>
+  </div>
+  <div class="two-col">
+    <div class="field"><div class="field-label">Background opacity <span id="subtitleBgOpacityLabel">0%</span></div><input class="range-input" id="subtitleBgOpacity" type="range" min="0" max="100" value="0"></div>
+    <div class="field"><div class="field-label">Outline <span id="subtitleOutlineLabel">3 px</span></div><input class="range-input" id="subtitleOutline" type="range" min="0" max="10" value="3"></div>
+  </div>
+  <div class="position-hint">Drag the subtitle directly in the preview. Use the lower-right corner to resize its block.</div>
+</div>
+<div class="project-shelf">
+  <div><div class="field-label">Local projects</div><div class="position-hint">Saved on this device in your browser storage.</div></div>
+  <select class="select" id="projectSelect"><option value="">No saved projects yet</option></select>
+  <button type="button" class="mini-action" id="loadSelectedProjectBtn">Open selected</button>
+  <button type="button" class="mini-action" id="importProjectBtn">Import project file</button>
 </div>
 <div class="two-col">
 <div class="field"><div class="field-label">Subtitle position · drag text on video</div><div class="position-hint">Grab the subtitles in the preview and move them anywhere.</div><button type="button" class="btn btn-secondary" id="resetSubtitlePosition" style="width:100%">↺ Reset position</button></div>
@@ -154,7 +243,7 @@ function setFile(file){
  const allowed=['video/mp4','video/quicktime','video/webm','video/x-m4v'];
  if(!allowed.includes(file.type)){showStatus('Please choose an MP4, MOV or WEBM video.','error');return}
  if(file.size>2*1024*1024*1024){showStatus('This video is larger than Gemini’s 2 GB per-file limit. Choose a smaller clip.','error');return}
- selectedFile=file;$('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);$('videoThumb').src=URL.createObjectURL(file);$('fileMeta').classList.add('show');$('dropzone').style.minHeight='150px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">✓</div><h3>Video ready</h3><p>Your clip is ready for subtitle transcription.</p><button class="btn btn-secondary" id="replaceBtn">Choose another</button>';$('replaceBtn').onclick=()=>$('videoInput').click();
+ selectedFile=file;if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=URL.createObjectURL(file);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();$('emptyState').style.display='none';$('results').classList.add('show');$('fileName').textContent=file.name;$('fileSize').textContent=formatSize(file.size);$('videoThumb').src=URL.createObjectURL(file);$('fileMeta').classList.add('show');$('dropzone').style.minHeight='150px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">✓</div><h3>Video ready</h3><p>Your clip is ready for subtitle transcription.</p><button class="btn btn-secondary" id="replaceBtn">Choose another</button>';$('replaceBtn').onclick=()=>$('videoInput').click();
 }
 $('chooseBtn').onclick=()=>$('videoInput').click();
 $('videoInput').addEventListener('change',e=>setFile(e.target.files[0]));
@@ -196,7 +285,7 @@ async function generate(){
   if(!Array.isArray(parsed.segments))throw new Error('The AI did not return timestamped subtitle segments. Try again.');
   subtitleSegments=parsed.segments.filter(x=>Number.isFinite(Number(x.start))&&Number.isFinite(Number(x.end))&&Number(x.end)>Number(x.start)&&typeof x.text==='string'&&x.text.trim()).map(x=>({start:Math.max(0,Number(x.start)),end:Math.max(0,Number(x.end)),text:x.text.trim()})).sort((x,y)=>x.start-y.start);
   if(!subtitleSegments.length)throw new Error('No spoken words were detected in this video.');
-  if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=URL.createObjectURL(selectedFile);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();
+  if(!videoObjectUrl){videoObjectUrl=URL.createObjectURL(selectedFile);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();}
   $('emptyState').style.display='none';$('results').classList.add('show');$('resultCount').textContent=subtitleSegments.length+' subtitle lines';renderSubtitles();
   showStatus('Subtitles are ready. Play the preview, then export the video with subtitles burned in.','info');
  }catch(err){showStatus((err.message||'Something went wrong.')+' Check your API key, browser connection and Gemini quota.','error')}
@@ -205,7 +294,17 @@ async function generate(){
 function formatSrtTime(t){const ms=Math.max(0,Math.floor(t*1000));const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),f=Math.floor(ms%1000);return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')+','+String(f).padStart(3,'0')}
 function renderSubtitles(){
  const list=$('subtitleList');list.innerHTML='';
- subtitleSegments.forEach((seg,i)=>{const row=document.createElement('div');row.className='subtitle-row';const time=document.createElement('span');time.className='subtitle-time';time.textContent=formatSrtTime(seg.start)+' – '+formatSrtTime(seg.end);const words=document.createElement('span');words.className='subtitle-words';words.textContent=seg.text;row.append(time,words);row.onclick=()=>{$('previewVideo').currentTime=seg.start;$('previewVideo').play()};list.append(row)});
+ subtitleSegments.forEach((seg,i)=>{
+  const row=document.createElement('div');row.className='subtitle-row';row.dataset.index=i;
+  const start=document.createElement('input');start.className='subtitle-time-input';start.type='number';start.step='.01';start.min='0';start.value=Number(seg.start).toFixed(2);start.title='Start time in seconds';
+  const end=document.createElement('input');end.className='subtitle-time-input';end.type='number';end.step='.01';end.min='0';end.value=Number(seg.end).toFixed(2);end.title='End time in seconds';
+  const text=document.createElement('input');text.className='subtitle-text-input';text.type='text';text.value=seg.text;text.maxLength=500;text.title='Edit subtitle text';
+  [start,end,text].forEach(input=>input.addEventListener('focus',()=>pushHistory()));
+  const update=()=>{const s=Math.max(0,Number(start.value)||0),e=Math.max(s+.12,Number(end.value)||s+.12);seg.start=s;seg.end=e;seg.text=text.value.trim();renderSubtitles();buildTimeline();scheduleAutosave()};
+  start.addEventListener('change',update);end.addEventListener('change',update);text.addEventListener('change',update);
+  row.addEventListener('click',e=>{if(e.target.tagName==='INPUT')return;const v=$('previewVideo');v.currentTime=seg.start;updateSubtitleOverlay();updateTimelinePlayhead()});
+  row.append(start,end,text);list.append(row);
+ });
  updateSubtitleOverlay();
 }
 let lastOverlaySegment=-1,subtitlePosition={x:50,y:85};
@@ -274,7 +373,15 @@ $('timelineZoomOut').onclick=()=>{$('timelineZoom').value=Math.max(24,Number($('
 $('timelinePlay').onclick=()=>$('previewVideo').play();$('timelinePause').onclick=()=>$('previewVideo').pause();
 $('previewVideo').addEventListener('timeupdate',updateTimelinePlayhead);
 $('previewVideo').addEventListener('loadedmetadata',()=>{if(subtitleSegments.length)buildTimeline()});
-window.addEventListener('resize',()=>{if(subtitleSegments.length)buildTimeline()});
+window.addEventListener('resize',()=>{if(subtitleSegments.length)buildTimeline()});function renderMediaTimelineTracks(){
+ const width=Math.max(timelineScroll.clientWidth,videoDuration()*timelineZoom+90)-88;
+ ['videoTrack','audioTrack'].forEach(id=>{const el=$(id);el.style.width=width+'px';el.innerHTML=''});
+ if(selectedFile&&$('previewVideo').duration){const clip=document.createElement('div');clip.className='track-media-clip track-video-clip';clip.style.width=Math.max(14,$('previewVideo').duration*timelineZoom)+'px';clip.textContent=selectedFile.name+' · '+fmtTimeline($('previewVideo').duration);$('videoTrack').append(clip)}
+ if(musicFile){const clip=document.createElement('div');clip.className='track-media-clip track-audio-clip';clip.style.width=Math.max(14,Math.min(videoDuration(),musicPreview.duration||videoDuration())*timelineZoom)+'px';clip.textContent=musicFile.name;$('audioTrack').append(clip)}
+}
+const buildTimelineBase=buildTimeline;
+buildTimeline=function(){buildTimelineBase();renderMediaTimelineTracks()};
+
 
 const styleSelect=$('style');
 document.querySelectorAll('.style-swatch').forEach(btn=>{btn.addEventListener('click',()=>{styleSelect.value=btn.dataset.style;document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x===btn));updateSubtitleOverlay()})});
