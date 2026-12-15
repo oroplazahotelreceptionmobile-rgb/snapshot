@@ -132,7 +132,7 @@
 <section class="hero"><div class="eyebrow"><span class="spark">✦</span> YOUR VIDEO, WITH WORDS</div><h1>Put every word<br><span>on screen.</span></h1><p>Upload a video. Transcribe the spoken words, synchronize each subtitle, and export a new video with subtitles burned into the footage.</p></section>
 <main class="workspace">
 <section class="panel">
-<div class="panel-head"><div class="panel-title">Create subtitles</div><div class="step">01 / INPUT</div></div>
+<div class="panel-head"><div class="panel-title">Media & AI</div><div class="step">01 / INPUT</div></div>
 <div class="dropzone" id="dropzone"><div class="drop-inner"><div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button><input type="file" id="videoInput" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" hidden></div></div>
 <div class="file-meta" id="fileMeta"><video class="file-thumb" id="videoThumb" muted></video><div class="file-info"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div><button class="remove" id="removeFile" aria-label="Remove video">×</button></div>
 <div class="two-col">
@@ -170,10 +170,10 @@
 <p class="hint">Your video is uploaded to Google's Gemini File API for speech transcription. The final subtitled video is rendered in your browser. Free usage depends on Google's current API limits.</p>
 </section>
 <section class="panel output-panel">
-<div class="panel-head"><div class="panel-title">Your subtitled video</div><div class="step">02 / RESULTS</div></div>
+<div class="panel-head"><div class="panel-title">Preview monitor</div><div class="step">02 / EDIT</div></div>
 <div class="empty-state" id="emptyState"><div><div class="empty-illustration">✎</div><h3>Your subtitles will appear here.</h3><p>ClipMuse will transcribe the speech, time each line, and export a video with subtitles burned in.</p></div></div>
 <div class="results" id="results"><div class="result-top"><div class="result-label">✦ Made for your video</div><div class="result-count" id="resultCount">3 options</div></div><div class="video-preview-wrap"><video id="previewVideo" controls playsinline></video><div class="subtitle-overlay" id="subtitleOverlay"></div></div><div class="timeline-editor" id="timelineEditor">
- <div class="timeline-topbar"><div><div class="timeline-heading">Timeline</div><div class="timeline-subheading">Edit subtitle timing like a video editor</div></div><div class="timeline-tools"><button type="button" id="timelineZoomOut" aria-label="Zoom out">−</button><input class="timeline-zoom" id="timelineZoom" type="range" min="24" max="120" value="54" step="6" aria-label="Timeline zoom"><button type="button" id="timelineZoomIn" aria-label="Zoom in">+</button></div></div>
+ <div class="timeline-topbar"><div><div class="timeline-heading">Timeline</div><div class="timeline-subheading">Multi-lane view · drag cues · trim timing</div></div><div class="timeline-tools"><button type="button" id="timelineZoomOut" aria-label="Zoom out">−</button><input class="timeline-zoom" id="timelineZoom" type="range" min="24" max="120" value="54" step="6" aria-label="Timeline zoom"><button type="button" id="timelineZoomIn" aria-label="Zoom in">+</button></div></div>
  <div class="timeline-transport"><button type="button" id="timelinePlay">▶ Play</button><button type="button" id="timelinePause">Ⅱ Pause</button><span class="timeline-timecode" id="timelineTimecode">00:00.0 / 00:00.0</span><span class="timeline-hint">Drag clips to move · drag edges to trim · click ruler to seek</span></div>
  <div class="timeline-scroll" id="timelineScroll"><div class="timeline-canvas" id="timelineCanvas"><div class="timeline-ruler" id="timelineRuler"></div><div class="timeline-track-label video-label">VIDEO</div><div class="timeline-track media-track" id="videoTrack"></div><div class="timeline-track-label subtitle-label">SUBTITLES</div><div class="timeline-track" id="timelineTrack"></div><div class="timeline-track-label audio-label">AUDIO</div><div class="timeline-track media-track audio-track" id="audioTrack"></div><div class="timeline-playhead" id="timelinePlayhead"></div></div></div>
 </div>
@@ -249,7 +249,7 @@ function setFile(file){
 }
 $('chooseBtn').onclick=()=>$('videoInput').click();
 $('videoInput').addEventListener('change',e=>setFile(e.target.files[0]));
-$('removeFile').onclick=()=>{selectedFile=null;$('videoInput').value='';$('fileMeta').classList.remove('show');$('dropzone').style.minHeight='228px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button>';$('chooseBtn').onclick=()=>$('videoInput').click();clearStatus()};
+$('removeFile').onclick=()=>{selectedFile=null;if(videoObjectUrl){URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=null}$('previewVideo').pause();$('previewVideo').removeAttribute('src');$('previewVideo').load();$('videoInput').value='';$('fileMeta').classList.remove('show');$('dropzone').style.minHeight='228px';$('dropzone').querySelector('.drop-inner').innerHTML='<div class="upload-icon">↥</div><h3>Drop your video here</h3><p>or choose a file from your device<br>MP4, MOV, WEBM · up to 2 GB</p><button class="btn btn-primary" id="chooseBtn">Choose video</button>';$('chooseBtn').onclick=()=>$('videoInput').click();clearStatus()};
 const dz=$('dropzone');['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));dz.addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
 function openSettings(){$('apiKeyInput').value=readKey();$('modalBackdrop').classList.add('show')}
 $('settingsBtn').onclick=openSettings;$('cancelSettings').onclick=()=>$('modalBackdrop').classList.remove('show');$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))$('modalBackdrop').classList.remove('show')});
@@ -386,7 +386,7 @@ buildTimeline=function(){buildTimelineBase();renderMediaTimelineTracks()};
 
 
 const styleSelect=$('style');
-document.querySelectorAll('.style-swatch').forEach(btn=>{btn.addEventListener('click',()=>{styleSelect.value=btn.dataset.style;document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x===btn));updateSubtitleOverlay()})});
+document.querySelectorAll('.style-swatch').forEach(btn=>{btn.addEventListener('click',()=>{styleSelect.value=btn.dataset.style;document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x===btn));styleSelect.dispatchEvent(new Event('change'));updateSubtitleOverlay()})});
 styleSelect.addEventListener('change',()=>{document.querySelectorAll('.style-swatch').forEach(x=>x.classList.toggle('selected',x.dataset.style===styleSelect.value));updateSubtitleOverlay()});
 let dragState=null,resizeState=null;
 const overlayElement=$('subtitleOverlay'),previewWrap=document.querySelector('.video-preview-wrap');
@@ -459,7 +459,7 @@ async function exportSubtitledVideo(){
   const canvas=document.createElement('canvas'),ratio=$('aspectRatio').value;const dimensions=ratio==='9:16'?[1080,1920]:ratio==='16:9'?[1920,1080]:ratio==='1:1'?[1080,1080]:ratio==='4:5'?[1080,1350]:[video.videoWidth||1280,video.videoHeight||720];canvas.width=dimensions[0];canvas.height=dimensions[1];const ctx=canvas.getContext('2d');
   const canvasStream=canvas.captureStream(30),sourceStream=video.captureStream(),sourceAudio=sourceStream.getAudioTracks();
   const kind=$('soundEffect').value,volume=Number($('soundVolume').value)/100*.32;let audioTracks=sourceAudio,destination=null;
-  if((sourceAudio.length||musicFile||kind!=='off')&&window.AudioContext){audioCtx=new AudioContext();destination=audioCtx.createMediaStreamDestination();if(sourceAudio.length){const source=audioCtx.createMediaStreamSource(new MediaStream(sourceAudio));source.connect(destination)}if(musicFile&&musicPreview.captureStream){const musicStream=musicPreview.captureStream();if(musicStream.getAudioTracks().length){const musicSource=audioCtx.createMediaStreamSource(new MediaStream(musicStream.getAudioTracks()));const musicGain=audioCtx.createGain();musicGain.gain.value=Number($('musicVolume').value)/100;musicSource.connect(musicGain);musicGain.connect(destination)}}audioTracks=destination.stream.getAudioTracks();await audioCtx.resume()}
+  if((sourceAudio.length||musicFile||kind!=='off')&&window.AudioContext){audioCtx=new AudioContext();destination=audioCtx.createMediaStreamDestination();if(sourceAudio.length){const source=audioCtx.createMediaStreamSource(new MediaStream(sourceAudio));source.connect(destination)}if(musicFile){if(!musicPreview.captureStream)throw new Error('This browser cannot mix an extra audio file into the export. Try current Chrome or Edge.');const musicStream=musicPreview.captureStream();if(musicStream.getAudioTracks().length){const musicSource=audioCtx.createMediaStreamSource(new MediaStream(musicStream.getAudioTracks()));const musicGain=audioCtx.createGain();musicGain.gain.value=Number($('musicVolume').value)/100;musicSource.connect(musicGain);musicGain.connect(destination)}}audioTracks=destination.stream.getAudioTracks();await audioCtx.resume()}
   stream=new MediaStream([...canvasStream.getVideoTracks(),...audioTracks]);
   const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw new Error('This browser cannot encode a WebM file. Use Chrome or Edge.');
   const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};const done=new Promise(resolve=>recorder.onstop=resolve);
@@ -476,7 +476,7 @@ $('renderBtn').onclick=exportSubtitledVideo;
 
 async function copyText(text,btn){try{await navigator.clipboard.writeText(text);const old=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=old,1500)}catch{showStatus('Copy was blocked by your browser. Select the caption text and copy it manually.','error')}}
 $('generateBtn').onclick=generate;$('regenerateBtn').onclick=generate;
-if(!readKey())setTimeout(()=>{$('modalBackdrop').classList.add('show')},700);
+// The API key prompt is shown only when the user starts an AI transcription.
 
 /* CLIPMUSE STUDIO — editor foundation */
 let musicFile=null,undoStack=[],redoStack=[],activeProjectId=null,activeProjectName='',autosaveTimer=null,subtitleBoxWidth=90;
