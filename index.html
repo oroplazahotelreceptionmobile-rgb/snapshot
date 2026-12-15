@@ -47,6 +47,7 @@
 const $=id=>document.getElementById(id);
 let selectedFile=null,lastPrompt=null,lastCaptions=[];
 const KEY_NAME='clipmuse_gemini_key';
+let subtitleSegments=[],videoObjectUrl=null;
 const readKey=()=>sessionStorage.getItem(KEY_NAME)||localStorage.getItem(KEY_NAME)||'';
 function showStatus(message,type='info'){const s=$('status');s.textContent=message;s.className='status show '+type}
 function clearStatus(){$('status').className='status'}
@@ -66,22 +67,11 @@ function openSettings(){$('apiKeyInput').value=readKey();$('modalBackdrop').clas
 $('settingsBtn').onclick=openSettings;$('cancelSettings').onclick=()=>$('modalBackdrop').classList.remove('show');$('modalBackdrop').addEventListener('click',e=>{if(e.target===$('modalBackdrop'))$('modalBackdrop').classList.remove('show')});
 $('saveKey').onclick=()=>{const key=$('apiKeyInput').value.trim();if(!key){localStorage.removeItem(KEY_NAME);sessionStorage.removeItem(KEY_NAME);$('modalBackdrop').classList.remove('show');showStatus('Saved key cleared. Add a key whenever you are ready.');return}if($('rememberKey').checked){localStorage.setItem(KEY_NAME,key);sessionStorage.removeItem(KEY_NAME)}else{sessionStorage.setItem(KEY_NAME,key);localStorage.removeItem(KEY_NAME)}$('modalBackdrop').classList.remove('show');showStatus('API key saved on this device. You are ready to create.');};
 function fileToBase64(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=reject;r.readAsDataURL(file)})}
-function buildPrompt(){return `You are an expert social media copywriter and short-form video strategist. Carefully watch and understand the attached video, including its visuals, spoken words, atmosphere, pacing and emotional tone. Create exactly 3 distinct, ready-to-post captions for the video.
-
-Platform: ${$('platform').value}
-Desired vibe: ${$('vibe').value}
-Length: ${$('length').value}
-Output language: ${$('language').value}
-Creator's extra direction: ${$('context').value.trim()||'Use your best judgement based on the video.'}
-
-Rules:
-- Be specific to what is actually shown or said. Never invent people, locations, events, claims or dialogue.
-- Make the three options genuinely different in angle and wording, not minor rewrites.
-- Match the platform's style and the requested voice. Avoid generic AI-sounding openings.
-- Use emojis only when they genuinely fit; do not overdo them.
-- Add 3–6 relevant hashtags at the end of each caption, unless they would feel unnatural for this platform.
-- Do not include explanations, prefaces, quotation marks around captions, or markdown fences.
-- Return valid JSON only, exactly in this shape: {"captions":[{"label":"Option 1 — ...","text":"caption text with hashtags"},{"label":"Option 2 — ...","text":"caption text with hashtags"},{"label":"Option 3 — ...","text":"caption text with hashtags"}]}`;}
+function buildPrompt(){
+ return "You are an expert subtitle transcriber. Transcribe the actual spoken words in this entire video, NOT a description or social caption. Output accurate synchronized subtitle segments. Language: "+$("language").value+". Extra instructions: "+$("context").value.trim()+".\n"+
+ "Rules: preserve the actual spoken words; do not summarize or invent. Split into natural short subtitle chunks of about 2-7 words. Timestamp start and end in seconds from the beginning of the video, with decimals. Each start must be before end; avoid overlaps; keep each line readable. Include the whole spoken content. If a word is genuinely unclear use [inaudible]. If no speech return an empty segments array.\n"+
+ 'Return JSON only: {"segments":[{"start":0.0,"end":2.1,"text":"Actual spoken words"},{"start":2.1,"end":4.4,"text":"Next words"}]}';
+}
 async function uploadVideoToGemini(file,key,btn){
  const startUrl='https://generativelanguage.googleapis.com/upload/v1beta/files?key='+encodeURIComponent(key);
  const start=await fetch(startUrl,{method:'POST',headers:{'X-Goog-Upload-Protocol':'resumable','X-Goog-Upload-Command':'start','X-Goog-Upload-Header-Content-Length':String(file.size),'X-Goog-Upload-Header-Content-Type':file.type,'Content-Type':'application/json'},body:JSON.stringify({file:{display_name:file.name}})});
@@ -95,26 +85,64 @@ async function waitForGeminiFile(info,key,btn){
  throw new Error('Google is still processing this video after 10 minutes. Try a shorter clip.');
 }
 async function generate(){
- if(!selectedFile){showStatus('Upload a video first so ClipMuse can understand what happens in it.','error');return}
- const key=readKey();if(!key){openSettings();showStatus('Add your free Gemini API key to start generating.','info');return}
+ if(!selectedFile){showStatus('Upload a video first so ClipMuse can transcribe it.','error');return}
+ const key=readKey();if(!key){openSettings();showStatus('Add your Gemini API key to generate subtitles.','info');return}
  const btn=$('generateBtn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Preparing upload…';clearStatus();
  try{
   lastPrompt=buildPrompt();const uploaded=await uploadVideoToGemini(selectedFile,key,btn);const ready=await waitForGeminiFile(uploaded,key,btn);
-  btn.innerHTML='<span class="spinner"></span> Writing your captions…';showStatus('Video ready. Gemini is watching it and writing your caption options.','info');
-  const endpoint='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+encodeURIComponent(key);
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{file_data:{mime_type:ready.mimeType||selectedFile.type,file_uri:ready.uri}},{text:lastPrompt}]}],generationConfig:{temperature:0.85,responseMimeType:'application/json'}})});
+  btn.innerHTML='<span class="spinner"></span> Transcribing speech…';showStatus('Gemini is listening to the video and timing the spoken words.','info');
+  const endpoint='https://generativelanguage.googleapis.com/v1beta/models/gemini-3.7-flash:generateContent?key='+encodeURIComponent(key);
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:[{file_data:{mime_type:ready.mimeType||selectedFile.type,file_uri:ready.uri}},{text:lastPrompt}]}],generationConfig:{temperature:0.15,responseMimeType:'application/json'}})});
   const data=await response.json();if(!response.ok)throw new Error(data?.error?.message||'The Gemini API request failed.');
-  const raw=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';if(!raw)throw new Error('The AI returned an empty response. Try again with a shorter video.');
-  let parsed;try{parsed=JSON.parse(raw.replace(/^\`\`\`json\s*/i,'').replace(/\s*\`\`\`$/,''))}catch{throw new Error('The AI response could not be read. Please try again.')}
-  if(!Array.isArray(parsed.captions)||!parsed.captions.length)throw new Error('No captions were returned. Please try again.');
-  lastCaptions=parsed.captions.slice(0,3);renderCaptions();showStatus('Your captions are ready. Pick your favourite, copy it, and post.','info');
- }catch(err){showStatus((err.message||'Something went wrong.')+' Check your API key, browser connection and Google AI Studio quota.','error')}
- finally{btn.disabled=false;btn.innerHTML='<span>✦</span> Generate captions'}
+  const raw=data?.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('')||'';if(!raw)throw new Error('The AI returned an empty response.');
+  const parsed=JSON.parse(raw.replace(/^\`\`\`json\s*/i,'').replace(/\s*\`\`\`$/,''));
+  if(!Array.isArray(parsed.segments))throw new Error('The AI did not return timestamped subtitle segments. Try again.');
+  subtitleSegments=parsed.segments.filter(x=>Number.isFinite(Number(x.start))&&Number.isFinite(Number(x.end))&&Number(x.end)>Number(x.start)&&typeof x.text==='string'&&x.text.trim()).map(x=>({start:Math.max(0,Number(x.start)),end:Math.max(0,Number(x.end)),text:x.text.trim()})).sort((x,y)=>x.start-y.start);
+  if(!subtitleSegments.length)throw new Error('No spoken words were detected in this video.');
+  if(videoObjectUrl)URL.revokeObjectURL(videoObjectUrl);videoObjectUrl=URL.createObjectURL(selectedFile);$('previewVideo').src=videoObjectUrl;$('previewVideo').load();
+  $('emptyState').style.display='none';$('results').classList.add('show');$('resultCount').textContent=subtitleSegments.length+' subtitle lines';renderSubtitles();
+  showStatus('Subtitles are ready. Play the preview, then export the video with subtitles burned in.','info');
+ }catch(err){showStatus((err.message||'Something went wrong.')+' Check your API key, browser connection and Gemini quota.','error')}
+ finally{btn.disabled=false;btn.innerHTML='<span>✦</span> Generate subtitles'}
 }
-function renderCaptions(){
- $('emptyState').style.display='none';$('results').classList.add('show');$('resultCount').textContent=lastCaptions.length+' options';$('captionList').innerHTML='';
- lastCaptions.forEach((item,i)=>{const card=document.createElement('article');card.className='caption-card';const head=document.createElement('div');head.className='caption-card-head';const label=document.createElement('div');label.className='caption-type';label.textContent=item.label||'Option '+(i+1);const copy=document.createElement('button');copy.className='copy-btn';copy.textContent='Copy caption ↗';copy.onclick=()=>copyText(item.text,copy);head.append(label,copy);const body=document.createElement('div');body.className='caption-text';body.textContent=item.text||'';card.append(head,body);$('captionList').append(card)});
+function formatSrtTime(t){const ms=Math.max(0,Math.floor(t*1000));const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000),f=Math.floor(ms%1000);return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':')+','+String(f).padStart(3,'0')}
+function renderSubtitles(){
+ const list=$('subtitleList');list.innerHTML='';
+ subtitleSegments.forEach((seg,i)=>{const row=document.createElement('div');row.className='subtitle-row';const time=document.createElement('span');time.className='subtitle-time';time.textContent=formatSrtTime(seg.start)+' – '+formatSrtTime(seg.end);const words=document.createElement('span');words.className='subtitle-words';words.textContent=seg.text;row.append(time,words);row.onclick=()=>{$('previewVideo').currentTime=seg.start;$('previewVideo').play()};list.append(row)});
+ updateSubtitleOverlay();
 }
+function updateSubtitleOverlay(){const t=$('previewVideo').currentTime;const seg=subtitleSegments.find(x=>t>=x.start&&t<=x.end);$('subtitleOverlay').textContent=seg?seg.text:''}
+$('previewVideo').addEventListener('timeupdate',updateSubtitleOverlay);
+$('previewVideo').addEventListener('seeked',updateSubtitleOverlay);
+$('downloadSrtBtn').onclick=()=>{const srt=subtitleSegments.map((x,i)=>(i+1)+'\n'+formatSrtTime(x.start)+' --> '+formatSrtTime(x.end)+'\n'+x.text).join('\n\n');downloadBlob(srt,'clipmuse-subtitles.srt','text/plain;charset=utf-8')};
+function downloadBlob(data,name,type){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)}
+function paintSubtitle(ctx,canvas,text){
+ const size=Math.max(22,Math.min(54,canvas.width*.05));ctx.font='bold '+size+'px Arial';const max=canvas.width*.88;const words=text.split(/\s+/),lines=[];let line='';
+ words.forEach(w=>{const next=line?line+' '+w:w;if(ctx.measureText(next).width>max&&line){lines.push(line);line=w}else line=next});if(line)lines.push(line);
+ const shown=lines.slice(0,3),lh=size*1.25,y=canvas.height-canvas.height*.12-(shown.length-1)*lh;
+ ctx.textAlign='center';ctx.textBaseline='middle';shown.forEach((x,i)=>{const yy=y+i*lh;ctx.lineJoin='round';ctx.lineWidth=size*.18;ctx.strokeStyle='#000';ctx.strokeText(x,canvas.width/2,yy);ctx.fillStyle='#fff';ctx.fillText(x,canvas.width/2,yy)});
+}
+async function exportSubtitledVideo(){
+ if(!subtitleSegments.length){showStatus('Generate subtitles first.','error');return}
+ const video=$('previewVideo');if(!video.src)return;
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream||!video.captureStream){showStatus('Video export needs a recent Chrome or Edge browser. You can still download the SRT file.','error');return}
+ const btn=$('renderBtn');btn.disabled=true;btn.textContent='Preparing export…';let recorder,stream,raf;
+ try{
+  const canvas=document.createElement('canvas');canvas.width=video.videoWidth||1280;canvas.height=video.videoHeight||720;const ctx=canvas.getContext('2d');
+  const canvasStream=canvas.captureStream(30),sourceStream=video.captureStream();stream=new MediaStream([...canvasStream.getVideoTracks(),...sourceStream.getAudioTracks()]);
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw new Error('This browser cannot encode a WebM file. Use Chrome or Edge.');
+  const chunks=[];recorder=new MediaRecorder(stream,{mimeType:mime});recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const done=new Promise(resolve=>recorder.onstop=resolve);
+  const draw=()=>{if(video.paused||video.ended)return;ctx.drawImage(video,0,0,canvas.width,canvas.height);const t=video.currentTime,seg=subtitleSegments.find(x=>t>=x.start&&t<=x.end);if(seg)paintSubtitle(ctx,canvas,seg.text);raf=requestAnimationFrame(draw)};
+  video.pause();video.currentTime=0;await new Promise(resolve=>{if(video.readyState>=2)return resolve();video.onloadeddata=resolve});
+  recorder.start(1000);await video.play();draw();showStatus('Rendering the video with subtitles. Keep this tab open until it finishes.','info');btn.textContent='Rendering…';
+  await new Promise(resolve=>video.addEventListener('ended',resolve,{once:true}));cancelAnimationFrame(raf);recorder.stop();await done;
+  downloadBlob(new Blob(chunks,{type:mime}),'clipmuse-subtitled-video.webm',mime);showStatus('Done! Your downloaded video now has subtitles burned directly into the footage.','info');
+ }catch(err){if(recorder&&recorder.state!=='inactive')recorder.stop();showStatus((err.message||'Video export failed.')+' You can download the SRT file instead.','error')}
+ finally{if(raf)cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(x=>x.stop());btn.disabled=false;btn.textContent='↓ Export subtitled video'}
+}
+$('renderBtn').onclick=exportSubtitledVideo;
+
 async function copyText(text,btn){try{await navigator.clipboard.writeText(text);const old=btn.textContent;btn.textContent='Copied ✓';setTimeout(()=>btn.textContent=old,1500)}catch{showStatus('Copy was blocked by your browser. Select the caption text and copy it manually.','error')}}
 $('generateBtn').onclick=generate;$('regenerateBtn').onclick=generate;
 $('downloadBtn').onclick=()=>{const text=lastCaptions.map((c,i)=>(c.label||'Option '+(i+1))+'\n'+c.text).join('\n\n--------------------\n\n');const blob=new Blob([text],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='clipmuse-captions.txt';a.click();URL.revokeObjectURL(url)};
